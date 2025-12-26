@@ -5,171 +5,324 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Timetable</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
+    * {
       margin: 0;
       padding: 0;
-      background-color: #f4f4f4;
-      color: #333;
-      transition: background-color 0.3s, color 0.3s;
+      box-sizing: border-box;
     }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1rem;
-      background-color: #4CAF50;
-      color: white;
-      gap: 1rem;
+      padding: 1.5rem 2rem;
+      background: rgba(30, 30, 30, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
+    
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 300;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 0%, #888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
     .header button {
-      background-color: #333;
-      color: white;
-      border: none;
-      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.7rem 1.5rem;
       cursor: pointer;
-      border-radius: 5px;
-      transition: background-color 0.3s;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      font-weight: 300;
     }
-    .header button:hover {
-      background-color: #555;
+    
+    .header button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
     }
+    
+    .header button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    
     .button-group {
       display: flex;
       gap: 1rem;
     }
+    
     #todayScheduleContainer {
-      margin: 1rem;
-      padding: 1rem;
-      background: #fff;
-      border-radius: 8px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-      transition: background-color 0.3s, color 0.3s;
+      padding: 2rem;
+      background: rgba(30, 30, 30, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
+    
     #todayScheduleContainer h2 {
       text-align: center;
-      margin-bottom: 1rem;
+      margin-bottom: 1.5rem;
+      font-weight: 300;
+      font-size: 1.5rem;
+      letter-spacing: -0.3px;
+      color: #fff;
     }
+    
     .schedule-cards {
       display: flex;
       flex-wrap: wrap;
       gap: 1rem;
       justify-content: center;
     }
+    
     .schedule-card {
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
       text-align: center;
       font-size: 0.9rem;
-      font-weight: bold;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-      min-width: 120px;
-      transition: transform 0.3s, border 0.3s, box-shadow 0.3s;
+      font-weight: 400;
+      min-width: 140px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
     }
+    
+    .schedule-card:hover {
+      transform: translateY(-2px);
+    }
+    
     .schedule-card.current {
-      transform: scale(1.1);
-      border: 2px solid #FFD700;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      transform: scale(1.05);
+      border: 2px solid #60a5fa;
+      box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
     }
+    
+    .schedule-card p {
+      margin: 0.25rem 0;
+      line-height: 1.4;
+    }
+    
     .table-container {
-      margin: 1rem;
-      border-radius: 8px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-      /* Key change: allow horizontal scrolling */
+      border-radius: 16px;
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch; /* smoother scrolling on iOS */
+      -webkit-overflow-scrolling: touch;
+      background: rgba(30, 30, 30, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 1rem;
     }
+    
     table {
-      /* Force horizontal scroll if screen is too narrow */
       min-width: 900px;
-      border-collapse: separate; 
-      border-spacing: 10px;
+      border-collapse: separate;
+      border-spacing: 12px;
+      width: 100%;
       opacity: 0;
       transform: translateY(20px);
       transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
-      width: 100%;
     }
+    
     table.visible {
       opacity: 1;
       transform: translateY(0);
     }
+    
     thead th {
-      background-color: #4CAF50;
-      color: white;
-      padding: 0.75rem;
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      padding: 1rem;
+      border-radius: 10px;
+      font-weight: 400;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
+    
     tbody td {
       vertical-align: top;
     }
-    .card {
-      border-radius: 8px;
-      padding: 0.75rem;
-      font-weight: bold;
-      color: #333;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    
+    tbody td strong {
+      display: block;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
       text-align: center;
+      font-weight: 400;
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
+    
+    .card {
+      border-radius: 10px;
+      padding: 1rem;
+      font-weight: 400;
+      color: #fff;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+    }
+    
     .card p {
-      margin: 0.25rem 0;
+      margin: 0.3rem 0;
+      line-height: 1.4;
     }
-    .card h{
-      margin: 0.1rem 0;
+    
+    .green { 
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
+      border-color: rgba(34, 197, 94, 0.3);
     }
-    .green { background-color: #c8e6c9; }
-    .red { background-color: #ffcdd2; }
-    .blue { background-color: #bbdefb; }
-    .lavender { background-color: #e6e6fa; }
-    .cream{ background-color: coral;}
-    body.dark-mode {
-      background-color: #202124;
-      color: #e8eaed;
+    
+    .red { 
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+      border-color: rgba(239, 68, 68, 0.3);
     }
-    body.dark-mode .header {
-      background-color: #303134;
+    
+    .blue { 
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 100%);
+      border-color: rgba(59, 130, 246, 0.3);
     }
-    body.dark-mode .header button {
-      background-color: #5f6368;
-      color: #e8eaed; 
+    
+    .lavender { 
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(168, 85, 247, 0.1) 100%);
+      border-color: rgba(168, 85, 247, 0.3);
     }
-    body.dark-mode .header button:hover {
-      background-color: #73777b; 
+    
+    .cream { 
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.2) 0%, rgba(251, 146, 60, 0.1) 100%);
+      border-color: rgba(251, 146, 60, 0.3);
     }
-    body.dark-mode #todayScheduleContainer {
-      background: #303134;
-      color: #e8eaed;
+
+    /* Light mode styles */
+    body.light-mode {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      color: #1a1a1a;
     }
-    body.dark-mode .schedule-card {
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    
+    body.light-mode .header {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(0, 0, 0, 0.05);
     }
-    body.dark-mode thead th {
-      background-color: #3c4043;
+    
+    body.light-mode .header h1 {
+      background: linear-gradient(135deg, #1a1a1a 0%, #666 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    body.dark-mode .card {
-      color: #e8eaed;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    
+    body.light-mode .header button {
+      background: rgba(0, 0, 0, 0.05);
+      color: #1a1a1a;
+      border-color: rgba(0, 0, 0, 0.1);
     }
-    body.dark-mode .green { background-color: #81c784; }
-    body.dark-mode .red { background-color: #e57373; }
-    body.dark-mode .blue { background-color: #64b5f6; }
-    body.dark-mode .lavender { background-color: #9575cd; }
+    
+    body.light-mode .header button:hover:not(:disabled) {
+      background: rgba(0, 0, 0, 0.1);
+      border-color: rgba(0, 0, 0, 0.2);
+    }
+    
+    body.light-mode #todayScheduleContainer {
+      background: rgba(255, 255, 255, 0.7);
+      border-color: rgba(0, 0, 0, 0.05);
+    }
+    
+    body.light-mode #todayScheduleContainer h2 {
+      color: #1a1a1a;
+    }
+    
+    body.light-mode .schedule-card {
+      border-color: rgba(0, 0, 0, 0.1);
+      color: #1a1a1a;
+    }
+    
+    body.light-mode .schedule-card.current {
+      border-color: #3b82f6;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+    }
+    
+    body.light-mode .table-container {
+      background: rgba(255, 255, 255, 0.7);
+      border-color: rgba(0, 0, 0, 0.05);
+    }
+    
+    body.light-mode thead th {
+      background: rgba(0, 0, 0, 0.05);
+      color: #1a1a1a;
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+    
+    body.light-mode tbody td strong {
+      background: rgba(0, 0, 0, 0.03);
+      border-color: rgba(0, 0, 0, 0.05);
+      color: #1a1a1a;
+    }
+    
+    body.light-mode .card {
+      color: #1a1a1a;
+      border-color: rgba(0, 0, 0, 0.15);
+    }
+    
+    body.light-mode .green { 
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.25) 0%, rgba(34, 197, 94, 0.15) 100%);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+    
+    body.light-mode .red { 
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.25) 0%, rgba(239, 68, 68, 0.15) 100%);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    
+    body.light-mode .blue { 
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.15) 100%);
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+    
+    body.light-mode .lavender { 
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25) 0%, rgba(168, 85, 247, 0.15) 100%);
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+    
+    body.light-mode .cream { 
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.25) 0%, rgba(251, 146, 60, 0.15) 100%);
+      border-color: rgba(251, 146, 60, 0.4);
+    }
   </style>
 </head>
-<link rel="manifest" href="/manifest.json" />
 <body>
   <div class="header">
     <h1>A8 Timetable</h1>
     <div class="button-group">
-      <button id="darkModeToggle">Toggle Dark Mode</button>
-      <button id="showFullTimetable">FULL TIMETABLE</button>
+      <button id="darkModeToggle">Toggle Light Mode</button>
+      <button id="showFullTimetable" disabled>FULL TIMETABLE (always on)</button>
     </div>
   </div>
+  
   <div id="todayScheduleContainer">
     <h2>Today's Schedule</h2>
     <div id="todaySchedule" class="schedule-cards"></div>
   </div>
+  
   <div class="table-container">
-    <table id="fullTimetable">
+    <table id="fullTimetable" class="visible">
       <thead>
         <tr>
           <th>Day</th>
@@ -186,144 +339,174 @@
       <tbody>
         <tr>
           <td><strong>Monday</strong></td>
-          <td>
-            <div class="card red">
-              <p>MATHS</p>
-              <p>TS8</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>PHYSICS</p>
-              <p>G1</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>SDF</p>
-              <p>G2</p>
-            </div>
-          </td>
-<td></td>
+          <td></td>
           <td>
             <div class="card green">
-              <p>UHV</p>
-              <p>CS2</p>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Tuesday</strong></td>
-          <td>
-            <div class="card green">
-              <p>UHV</p>
-              <p>FF3</p>
-            </div>
-          </td>
-          <td colspan="2">
-            <div class="card lavender">
-              <p>PHYSICS LAB</p>
-              <p>PL02</p>
-            </div>
-          </td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td>
-            <div class="card blue">
-              <p>SDF</p>
+              <p>POM</p>
               <p>G3</p>
             </div>
           </td>
           <td>
             <div class="card red">
-              <p>UHV</p>
-              <p>TS10</p>
+              <p>DSP</p>
+              <p>TS20</p>
+            </div>
+          </td>
+          <td>
+            <div class="card blue">
+              <p>DIP</p>
+              <p>G4</p>
+            </div>
+          </td>
+          <td></td>
+          <td>
+            <div class="card red">
+              <p>ADC</p>
+              <p>TS13</p>
+            </div>
+          </td>
+          <td></td>
+          <td></td>
+        </tr>
+
+        <tr>
+          <td><strong>Tuesday</strong></td>
+          <td colspan="2">
+            <div class="card lavender">
+              <p>AE LAB</p>
+              <p>EDC</p>
+            </div>
+          </td>
+          <td></td>
+          <td>
+            <div class="card blue">
+              <p>DIP</p>
+              <p>FF7</p>
+            </div>
+          </td>
+          <td></td>
+          <td>
+            <div class="card green">
+              <p>POM</p>
+              <p>FF5</p>
+            </div>
+          </td>
+          <td>
+            <div class="card blue">
+              <p>DSP</p>
+              <p>FF9/FF5</p>
+            </div>
+          </td>
+          <td>
+            <div class="card green">
+              <p>TEL</p>
+              <p>FF5</p>
             </div>
           </td>
         </tr>
+        
         <tr>
           <td><strong>Wednesday</strong></td>
           <td colspan="2">
-           <div class="card lavender">
-            <p>SDF LAB</p>
-            <p>CL05</p>
-           </div>
+            <div class="card lavender">
+              <p>ADC LAB</p>
+              <p>ADC</p>
+            </div>
           </td>
           <td>
             <div class="card blue">
-              <p>SDF</p>
-              <p>FF2</p>
+              <p>AE</p>
+              <p>G9</p>
             </div>
           </td>
           <td></td>
-          <td>
-            <div class="card blue">
-              <p>PHYSICS</p>
-              <p>G3</p>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td><strong>Thursday</strong></td>
           <td></td>
           <td>
-            <div class="card blue">
-              <p>PHYSICS</p>
-              <p>G3</p>
-            </div>
-          </td>
-            <td>
-              <div class="card red">
-                <p>PHYSICS</p>
-                <p>TS11</p>
-              </div>
-            </td>
-          <td></td>
-          <td>
-            <div class="card blue">
-              <p>MATHS</p>
-              <p>G1</p>
+            <div class="card red">
+              <p>POM</p>
+              <p>FF7</p>
             </div>
           </td>
           <td></td>
           <td>
             <div class="card red">
-              <p>SDF</p>
-              <p>TS8</p>
+              <p>AE</p>
+              <p>TS16</p>
             </div>
           </td>
         </tr>
+        
+        <tr>
+          <td><strong>Thursday</strong></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td>
+            <div class="card blue">
+              <p>ADC</p>
+              <p>FF5</p>
+            </div>
+          </td>
+          <td></td>
+          <td></td>
+          <td>
+            <div class="card blue">
+              <p>TEL</p>
+              <p>FF7</p>
+            </div>
+          </td>
+          <td>
+            <div class="card blue">
+              <p>DIP</p>
+              <p>G4</p>
+            </div>
+          </td>
+        </tr>
+        
         <tr>
           <td><strong>Friday</strong></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td>
-            <div class="card blue">
-              <p>MATHS</p>
-              <p>G1</p>
-            </div>
-          </td>
-          <td colspan="3">
-            <div class="card lavender">
-              <p>Engineering Drawing &amp; Design</p>
-              <p>CAD3</p>
-            </div>
-        </tr>
-        <tr>
-          <td><strong>Saturday</strong></td>
-          <td>
-            <div class="card blue">
-              <p>MATHS</p>
-              <p>FF1</p>
-            </div>
-          </td>
           <td colspan="2">
             <div class="card lavender">
-              <p>LIFE SKILLS LAB</p>
-              <p>CL24</p>
+              <p>DSP LAB</p>
+              <p>SPL</p>
+            </div>
+          </td>
+          <td>
+            <div class="card blue">
+              <p>AE</p>
+              <p>FF6</p>
+            </div>
+          </td>
+          <td>
+            <div class="card blue">
+              <p>ADC</p>
+              <p>FF6</p>
+            </div>
+          </td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td>
+            <div class="card green">
+              <p>TEL</p>
+              <p>FF6</p>
+            </div>
+          </td>
+        </tr>
+        
+        <tr>
+          <td><strong>Saturday</strong></td>
+          <td></td>
+          <td>
+            <div class="card blue">
+              <p>DSP</p>
+              <p>FF6</p>
+            </div>
+          </td>
+          <td>
+            <div class="card blue">
+              <p>AE</p>
+              <p>FF6</p>
             </div>
           </td>
           <td></td>
@@ -335,55 +518,62 @@
       </tbody>
     </table>
   </div>
+  
   <script>
     const darkModeToggle = document.getElementById('darkModeToggle');
-    const showFullTimetable = document.getElementById('showFullTimetable');
     const body = document.body;
     const fullTimetable = document.getElementById('fullTimetable');
     const todaySchedule = document.getElementById('todaySchedule');
     const currentDay = new Date().toLocaleString('en-us', { weekday: 'long' });
+    
     const daySchedules = {
       Monday: [
-                { time: '9:00-9:50', subject: 'MATHS', location: 'TS8', color: 'red' },
-                { time: '10:00-10:50', subject: 'PHYSICS', location: 'G2', color: 'blue' },
-                { time: '11:00-11:50', subject: 'SDF', location: 'G2', color: 'blue' },
-                { time: '1:00-1:50', subject: 'UHV', location: 'CS2', color: 'green' }
-            ],
-            Tuesday: [
-                { time: '9:00-9:50', subject: 'UHV', location: 'FF3', color: 'green' },
-                { time: '10:00-11:50', subject: 'PHYSICS LAB', location: 'PL02', color: 'lavendar' },
-                { time: '3:00-3:50', subject: 'SDF', location: 'G3', color: 'blue' },
-                { time: '3:00-3:50', subject: 'UHV', location: 'TS10', color: 'red' }
-            ],
-            Wednesday: [
-                { time: '9:00-10:50', subject: 'SDF LAB', location: 'CL05', color: 'lavendar' },
-                { time: '11:00-11:50', subject: 'SDF', location: 'FF2', color: 'blue' },
-                { time: '1:00-1:50', subject: 'PHYSICS', location: 'G3', color: 'blue' },
-            ],
-            Thursday: [
-                { time: '10:00-10:50', subject: 'PHYSICS', location: 'G3', color: 'blue' },
-                { time: '11:00-11:50', subject: 'PHYSICS', location: 'TS11', color: 'red'},
-                { time: '1.00-1.50', subject: 'MATHS', location: 'G1', color: 'blue'},
-                { time: '3:00-3:50', subject: 'SDF', location: 'TS8', color: 'red'}
-            ],
-            Friday: [
-                { time: '1:00-1:50', subject: 'MATHS', location: 'G1', color: 'blue'},
-                { time: '2:00-4:50', subject: 'Engineering Drawing and Design', location: 'CAD2', color: 'lavender' }
-            ],
-            Saturday: [
-                { time: '9:00-9:50', subject: 'MATHS', location: 'FF1', color: 'blue' },
-                { time: '10:00-11:50', subject: 'LIFE SKILLS LAB', location: 'CL24', color: 'lavender' }
-            ]
+        { time: '10:00-10:50', subject: 'POM', location: 'G3', color: 'green' },
+        { time: '11:00-11:50', subject: 'DSP', location: 'TS20', color: 'red' },
+        { time: '12:00-12:50', subject: 'DIP', location: 'G4', color: 'blue' },
+        { time: '14:00-14:50', subject: 'ADC', location: 'TS13', color: 'red' }
+      ],
+      Tuesday: [
+        { time: '9:00-10:50', subject: 'AE LAB', location: 'EDC', color: 'lavender' },
+        { time: '12:00-12:50', subject: 'DIP', location: 'FF7', color: 'blue' },
+        { time: '14:00-14:50', subject: 'POM', location: 'FF5', color: 'green' },
+        { time: '15:00-15:50', subject: 'DSP', location: 'FF9/FF5', color: 'blue' },
+        { time: '16:00-16:50', subject: 'TEL', location: 'FF5', color: 'green' }
+      ],
+      Wednesday: [
+        { time: '9:00-10:50', subject: 'ADC LAB', location: 'ADC', color: 'lavender' },
+        { time: '11:00-11:50', subject: 'AE', location: 'G9', color: 'blue' },
+        { time: '14:00-14:50', subject: 'POM', location: 'FF7', color: 'red' },
+        { time: '16:00-16:50', subject: 'AE', location: 'TS16', color: 'red' }
+      ],
+      Thursday: [
+        { time: '12:00-12:50', subject: 'ADC', location: 'FF5', color: 'blue' },
+        { time: '15:00-15:50', subject: 'TEL', location: 'FF7', color: 'blue' },
+        { time: '16:00-16:50', subject: 'DIP', location: 'G4', color: 'blue' }
+      ],
+      Friday: [
+        { time: '9:00-10:50', subject: 'DSP LAB', location: 'SPL', color: 'lavender' },
+        { time: '11:00-11:50', subject: 'AE', location: 'FF6', color: 'blue' },
+        { time: '12:00-12:50', subject: 'ADC', location: 'FF6', color: 'blue' },
+        { time: '16:00-16:50', subject: 'TEL', location: 'FF6', color: 'green' }
+      ],
+      Saturday: [
+        { time: '10:00-10:50', subject: 'DSP', location: 'FF6', color: 'blue' },
+        { time: '11:00-11:50', subject: 'AE', location: 'FF6', color: 'blue' }
+      ]
     };
+    
     function parseTime(timeStr) {
       let [hour, minute] = timeStr.split(':').map(Number);
       if (hour < 7) hour += 12;
       return hour * 60 + minute;
     }
+    
     function renderTodaySchedule() {
       const now = new Date();
       const currentMinutes = now.getHours() * 60 + now.getMinutes();
       const slots = daySchedules[currentDay];
+      
       if (slots) {
         todaySchedule.innerHTML = slots.map(slot => {
           const [startStr, endStr] = slot.time.split('-');
@@ -391,6 +581,7 @@
           const end = parseTime(endStr.trim());
           const isCurrent = currentMinutes >= start && currentMinutes < end;
           const remaining = isCurrent ? end - currentMinutes : null;
+          
           return `
             <div class="schedule-card ${slot.color} ${isCurrent ? 'current' : ''}">
               <p><strong>${slot.time}</strong></p>
@@ -404,18 +595,24 @@
         todaySchedule.innerHTML = '<p>No Classes Today</p>';
       }
     }
+    
     renderTodaySchedule();
     setInterval(renderTodaySchedule, 10000);
+    
     darkModeToggle.addEventListener('click', () => {
-      body.classList.toggle('dark-mode');
-      localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+      body.classList.toggle('light-mode');
+      darkModeToggle.textContent = body.classList.contains('light-mode') 
+        ? 'Toggle Dark Mode' 
+        : 'Toggle Light Mode';
+      localStorage.setItem('lightMode', body.classList.contains('light-mode'));
     });
-    if (localStorage.getItem('darkMode') === 'true') {
-      body.classList.add('dark-mode');
+    
+    if (localStorage.getItem('lightMode') === 'true') {
+      body.classList.add('light-mode');
+      darkModeToggle.textContent = 'Toggle Dark Mode';
     }
-    showFullTimetable.addEventListener('click', () => {
-      fullTimetable.classList.toggle('visible');
-    });
+    
+    fullTimetable.classList.add('visible');
   </script>
 </body>
 </html>
