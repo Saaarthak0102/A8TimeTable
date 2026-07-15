@@ -375,7 +375,7 @@
       <span><i style="background:var(--lecture)"></i>Lecture</span>
       <span><i style="background:var(--tutorial)"></i>Tutorial</span>
       <span><i style="background:var(--practical)"></i>Practical / Lab</span>
-      <span><i style="background:var(--break-c)"></i>Break / Blocked</span>
+      <span><i style="background:var(--break-c)"></i>Pitstop / Blocked</span>
     </div>
   </div>
 
@@ -391,7 +391,7 @@
           <span><i style="background:var(--lecture)"></i>Lecture (L)</span>
           <span><i style="background:var(--tutorial)"></i>Tutorial (T)</span>
           <span><i style="background:var(--practical)"></i>Practical (P)</span>
-          <span><i style="background:var(--break-c)"></i>Lunch / Block</span>
+          <span><i style="background:var(--break-c)"></i>Pitstop / Block</span>
         </div>
         <table class="grid" id="gridTable"></table>
 
@@ -439,7 +439,7 @@ function BR(start,end,label){ return {start,end,type:'B',kind:'break',label}; }
 const SCHEDULE = {
   Mon:[
     C(11,12,'T','DSA','TR305 | TKT'),
-    BR(12,13,"Lunch"),
+    BR(12,13,"Pitstop"),
     C(13,14,'L','HSS','G5 | YN'),
     C(15,16,'L','DSA','G2 | AJP'),
   ],
@@ -447,19 +447,19 @@ const SCHEDULE = {
     C(8,9,'L','DM','CR401 | NF2'),
     C(9,10,'L','MLSP','CR325 | MNA'),
     C(10,11,'L','EMFT','G8 | RB'),
-    BR(12,13,"Lunch"),
+    BR(12,13,"Pitstop"),
     C(15,16,'L','HSS','CS4 | YN'),
   ],
   Wed:[
     C(9,10,'L','DHD','FF4 | MN'),
-    BR(12,13,"Lunch"),
+    BR(12,13,"Pitstop"),
     C(13,14,'L','DSA','G2 | AJP'),
   ],
   Thu:[
     C(8,9,'L','DHD','CR301 | MN'),
     C(9,10,'L','DM','CR425 | NF2'),
     C(11,12,'L','HSS','CS4 | YN'),
-    BR(12,13,"Lunch"),
+    BR(12,13,"Pitstop"),
     C(14,15,'P','EMFT','ACL, BPL'),
     C(15,16,'P','EMFT','VNS, RGS'),
   ],
@@ -468,7 +468,7 @@ const SCHEDULE = {
     C(9,10,'L','MLSP','CR325 | MNA'),
     C(10,11,'L','DSA','LT3 | AJP'),
     C(11,12,'L','EMFT','G5 | RB'),
-    BR(12,13,"Lunch"),
+    BR(12,13,"Pitstop"),
     C(14,15,'P','DSA','CL18'),
     C(15,16,'P','DSA','SRG, TRN'),
   ],
@@ -477,7 +477,7 @@ const SCHEDULE = {
     C(9,10,'L','DHD','G2 | MN'),
     C(10,11,'L','EMFT','G9 | RB'),
     C(11,12,'T','EMFT','TS12 | RB'),
-    BR(12,13,"Lunch"),
+    BR(12,13,"Pitstop"),
   ],
 };
 
@@ -555,8 +555,8 @@ function renderTodayPanel(dayShort, now){
       <span class="chip venue">${current.venue}</span>`;
   } else if(current && current.kind==='break'){
     heroCard.classList.remove('live');
-    heroLabel.textContent = current.label==='Lunch' ? 'ON BREAK' : 'BLOCKED SLOT';
-    heroTitle.textContent = current.label==='Lunch' ? 'Lunch break' : 'Reserved / no class';
+    heroLabel.textContent = current.label==='Pitstop' ? 'PIT STOP' : 'BLOCKED SLOT';
+    heroTitle.textContent = current.label==='Pitstop' ? 'Pitstop — refuel & reset' : 'Reserved / no class';
     heroMeta.innerHTML = `<span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>`;
   } else if(next){
     heroCard.classList.remove('live');
