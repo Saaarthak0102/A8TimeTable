@@ -1,626 +1,686 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Timetable</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
-      color: #e0e0e0;
-      min-height: 100vh;
-      padding: 1rem;
-    }
-    
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.5rem 2rem;
-      background: rgba(30, 30, 30, 0.8);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      margin-bottom: 1.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    
-    .header h1 {
-      font-size: 1.75rem;
-      font-weight: 300;
-      letter-spacing: -0.5px;
-      background: linear-gradient(135deg, #fff 0%, #888 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    
-    .header button {
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 0.7rem 1.5rem;
-      cursor: pointer;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      transition: all 0.3s ease;
-      font-weight: 300;
-    }
-    
-    .header button:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.2);
-      transform: translateY(-1px);
-    }
-    
-    .header button:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-    
-    .button-group {
-      display: flex;
-      gap: 1rem;
-    }
-    
-    #todayScheduleContainer {
-      padding: 2rem;
-      background: rgba(30, 30, 30, 0.6);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      margin-bottom: 1.5rem;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    
-    #todayScheduleContainer h2 {
-      text-align: center;
-      margin-bottom: 1.5rem;
-      font-weight: 300;
-      font-size: 1.5rem;
-      letter-spacing: -0.3px;
-      color: #fff;
-    }
-    
-    .schedule-cards {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      justify-content: center;
-    }
-    
-    .schedule-card {
-      border-radius: 12px;
-      padding: 1rem 1.25rem;
-      text-align: center;
-      font-size: 0.9rem;
-      font-weight: 400;
-      min-width: 140px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      transition: all 0.3s ease;
-    }
-    
-    .schedule-card:hover {
-      transform: translateY(-2px);
-    }
-    
-    .schedule-card.current {
-      transform: scale(1.05);
-      border: 2px solid #60a5fa;
-      box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
-    }
-    
-    .schedule-card p {
-      margin: 0.25rem 0;
-      line-height: 1.4;
-    }
-    
-    .table-container {
-      border-radius: 16px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      background: rgba(30, 30, 30, 0.6);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      padding: 1rem;
-    }
-    
-    table {
-      min-width: 900px;
-      border-collapse: separate;
-      border-spacing: 12px;
-      width: 100%;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
-    }
-    
-    table.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    
-    thead th {
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      padding: 1rem;
-      border-radius: 10px;
-      font-weight: 400;
-      font-size: 0.9rem;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    
-    tbody td {
-      vertical-align: top;
-    }
-    
-    tbody td strong {
-      display: block;
-      padding: 1rem;
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 10px;
-      text-align: center;
-      font-weight: 400;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-    
-    .card {
-      border-radius: 10px;
-      padding: 1rem;
-      font-weight: 400;
-      color: #fff;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      transition: all 0.3s ease;
-    }
-    
-    .card:hover {
-      transform: translateY(-2px);
-    }
-    
-    .card p {
-      margin: 0.3rem 0;
-      line-height: 1.4;
-    }
-    
-    .green { 
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
-      border-color: rgba(34, 197, 94, 0.3);
-    }
-    
-    .red { 
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
-      border-color: rgba(239, 68, 68, 0.3);
-    }
-    
-    .blue { 
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 100%);
-      border-color: rgba(59, 130, 246, 0.3);
-    }
-    
-    .lavender { 
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(168, 85, 247, 0.1) 100%);
-      border-color: rgba(168, 85, 247, 0.3);
-    }
-    
-    .cream { 
-      background: linear-gradient(135deg, rgba(251, 146, 60, 0.2) 0%, rgba(251, 146, 60, 0.1) 100%);
-      border-color: rgba(251, 146, 60, 0.3);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A8 // Grid — Race Week Timetable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --carbon-0:#08090b;
+    --carbon-1:#111317;
+    --carbon-2:#1a1d22;
+    --carbon-3:#24272d;
+    --line:#2e323a;
+    --rosso:#e10600;
+    --rosso-dk:#a60400;
+    --giallo:#ffd400;
+    --grigio:#9aa1ab;
+    --white:#f3f4f6;
+    --off:#c7cbd2;
+    --lecture:#e10600;
+    --tutorial:#ffd400;
+    --practical:#a855f7;
+    --break-c:#3a3f47;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(225,6,0,0.16), transparent 55%),
+      radial-gradient(ellipse at 100% 0%, rgba(255,212,0,0.08), transparent 45%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 6px),
+      var(--carbon-0);
+    color:var(--white);
+    font-family:'Titillium Web', sans-serif;
+    min-height:100%;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--rosso);color:#fff;}
 
-    /* Light mode styles */
-    body.light-mode {
-      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-      color: #1a1a1a;
-    }
-    
-    body.light-mode .header {
-      background: rgba(255, 255, 255, 0.9);
-      border-color: rgba(0, 0, 0, 0.05);
-    }
-    
-    body.light-mode .header h1 {
-      background: linear-gradient(135deg, #1a1a1a 0%, #666 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    
-    body.light-mode .header button {
-      background: rgba(0, 0, 0, 0.05);
-      color: #1a1a1a;
-      border-color: rgba(0, 0, 0, 0.1);
-    }
-    
-    body.light-mode .header button:hover:not(:disabled) {
-      background: rgba(0, 0, 0, 0.1);
-      border-color: rgba(0, 0, 0, 0.2);
-    }
-    
-    body.light-mode #todayScheduleContainer {
-      background: rgba(255, 255, 255, 0.7);
-      border-color: rgba(0, 0, 0, 0.05);
-    }
-    
-    body.light-mode #todayScheduleContainer h2 {
-      color: #1a1a1a;
-    }
-    
-    body.light-mode .schedule-card {
-      border-color: rgba(0, 0, 0, 0.1);
-      color: #1a1a1a;
-    }
-    
-    body.light-mode .schedule-card.current {
-      border-color: #3b82f6;
-      box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
-    }
-    
-    body.light-mode .table-container {
-      background: rgba(255, 255, 255, 0.7);
-      border-color: rgba(0, 0, 0, 0.05);
-    }
-    
-    body.light-mode thead th {
-      background: rgba(0, 0, 0, 0.05);
-      color: #1a1a1a;
-      border-color: rgba(0, 0, 0, 0.08);
-    }
-    
-    body.light-mode tbody td strong {
-      background: rgba(0, 0, 0, 0.03);
-      border-color: rgba(0, 0, 0, 0.05);
-      color: #1a1a1a;
-    }
-    
-    body.light-mode .card {
-      color: #1a1a1a;
-      border-color: rgba(0, 0, 0, 0.15);
-    }
-    
-    body.light-mode .green { 
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.25) 0%, rgba(34, 197, 94, 0.15) 100%);
-      border-color: rgba(34, 197, 94, 0.4);
-    }
-    
-    body.light-mode .red { 
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.25) 0%, rgba(239, 68, 68, 0.15) 100%);
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-    
-    body.light-mode .blue { 
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0.15) 100%);
-      border-color: rgba(59, 130, 246, 0.4);
-    }
-    
-    body.light-mode .lavender { 
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25) 0%, rgba(168, 85, 247, 0.15) 100%);
-      border-color: rgba(168, 85, 247, 0.4);
-    }
-    
-    body.light-mode .cream { 
-      background: linear-gradient(135deg, rgba(251, 146, 60, 0.25) 0%, rgba(251, 146, 60, 0.15) 100%);
-      border-color: rgba(251, 146, 60, 0.4);
-    }
-  </style>
+  /* ===== Top bar ===== */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+    padding:calc(14px + var(--safe-top)) 18px 12px;
+    background:linear-gradient(180deg, rgba(8,9,11,0.97), rgba(8,9,11,0.86) 70%, rgba(8,9,11,0));
+    backdrop-filter:blur(6px);
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand .mark{
+    width:34px;height:34px;border-radius:8px;
+    background:linear-gradient(145deg,var(--rosso),var(--rosso-dk));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',sans-serif; font-weight:800; font-size:14px; color:#fff;
+    box-shadow:0 0 0 1px rgba(255,255,255,0.08), 0 6px 16px -6px rgba(225,6,0,0.8);
+    flex-shrink:0;
+  }
+  .brand .txt{line-height:1;}
+  .brand .txt b{
+    font-family:'Orbitron',sans-serif; font-weight:800; font-size:15px; letter-spacing:0.5px;
+    display:block; color:var(--white);
+  }
+  .brand .txt span{
+    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grigio); letter-spacing:1.5px;
+  }
+  .full-btn{
+    display:flex; align-items:center; gap:8px;
+    background:var(--carbon-2); border:1px solid var(--line);
+    color:var(--white); font-family:'Titillium Web'; font-weight:700; font-size:12.5px;
+    letter-spacing:0.6px; text-transform:uppercase;
+    padding:10px 14px; border-radius:10px; cursor:pointer;
+    transition:transform .15s ease, border-color .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  .full-btn:hover{border-color:var(--rosso); background:var(--carbon-3);}
+  .full-btn:active{transform:scale(0.96);}
+  .full-btn .chk{
+    width:14px;height:14px;border-radius:3px;flex-shrink:0;
+    background-image:linear-gradient(45deg,#000 25%,transparent 25%,transparent 75%,#000 75%),
+                      linear-gradient(45deg,#000 25%,transparent 25%,transparent 75%,#000 75%);
+    background-size:7px 7px; background-position:0 0,3.5px 3.5px;
+    background-color:#fff; opacity:.9;
+  }
+
+  /* ===== Page container ===== */
+  .page{max-width:640px; margin:0 auto; padding:4px 18px 28px;}
+
+  .datebar{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin:6px 2px 14px;
+  }
+  .datebar .day{
+    font-family:'Orbitron',sans-serif; font-weight:900; font-size:26px; color:var(--white);
+    letter-spacing:0.5px;
+  }
+  .datebar .sub{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--grigio);}
+  .clock{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px; color:var(--giallo);
+    letter-spacing:1px;
+  }
+
+  /* ===== Track progress strip (signature element) ===== */
+  .track{
+    position:relative; height:56px; margin:6px 2px 22px;
+    border-radius:10px; overflow:hidden;
+    background:var(--carbon-1); border:1px solid var(--line);
+  }
+  .track .asphalt{
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(90deg, transparent 0 26px, rgba(255,255,255,0.05) 26px 28px);
+  }
+  .track .centerline{
+    position:absolute; left:0; right:0; top:50%; height:2px; transform:translateY(-50%);
+    background:repeating-linear-gradient(90deg, var(--giallo) 0 10px, transparent 10px 20px);
+    opacity:0.55;
+  }
+  .track .seg{
+    position:absolute; top:8px; bottom:8px; border-radius:6px;
+    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.07);
+  }
+  .track .seg.lecture{background:rgba(225,6,0,0.35); border-color:rgba(225,6,0,0.6);}
+  .track .seg.tutorial{background:rgba(255,212,0,0.30); border-color:rgba(255,212,0,0.55);}
+  .track .seg.practical{background:rgba(168,85,247,0.35); border-color:rgba(168,85,247,0.6);}
+  .track .now-car{
+    position:absolute; top:50%; width:0; height:0;
+    transform:translate(-50%,-50%);
+    font-size:20px; filter:drop-shadow(0 0 6px rgba(225,6,0,0.9));
+    transition:left 1s linear;
+    z-index:5;
+  }
+  .track .now-line{
+    position:absolute; top:2px; bottom:2px; width:2px; background:var(--giallo);
+    box-shadow:0 0 8px var(--giallo); transition:left 1s linear; z-index:4;
+  }
+  .track .marks{position:absolute; left:6px; right:6px; bottom:2px; display:flex; justify-content:space-between;}
+  .track .marks span{font-family:'JetBrains Mono',monospace; font-size:8.5px; color:var(--grigio);}
+
+  /* ===== Hero / current class card ===== */
+  .hero{
+    position:relative; border-radius:16px; padding:18px 18px 16px;
+    background:linear-gradient(160deg, var(--carbon-2), var(--carbon-1));
+    border:1px solid var(--line);
+    margin-bottom:18px;
+    overflow:hidden;
+  }
+  .hero.live{border-color:rgba(225,6,0,0.55); box-shadow:0 0 0 1px rgba(225,6,0,0.15), 0 12px 30px -14px rgba(225,6,0,0.5);}
+  .hero .stripe{
+    position:absolute; right:-40px; top:-40px; width:140px; height:140px;
+    background:conic-gradient(from 220deg, var(--rosso), transparent 40%);
+    opacity:0.25; filter:blur(2px);
+  }
+  .hero .eyebrow{
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--grigio); margin-bottom:10px;
+  }
+  .hero.live .eyebrow{color:var(--rosso);}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+  .hero.live .dot{animation:pulse 1.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1; box-shadow:0 0 0 0 rgba(225,6,0,0.6);}50%{opacity:0.6; box-shadow:0 0 0 6px rgba(225,6,0,0);}}
+  .hero h2{
+    font-family:'Orbitron',sans-serif; font-weight:800; font-size:21px; margin:0 0 6px; color:#fff;
+    letter-spacing:0.3px;
+  }
+  .hero .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .chip{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700;
+    padding:6px 10px; border-radius:7px; letter-spacing:0.5px;
+    background:var(--carbon-3); color:var(--off); border:1px solid var(--line);
+  }
+  .chip.venue::before{content:"📍 ";}
+  .chip.time::before{content:"⏱ ";}
+  .badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    font-family:'Orbitron',sans-serif; font-weight:800; font-size:11px;
+    padding:5px 9px; border-radius:7px; letter-spacing:1px; color:#0b0b0d;
+  }
+  .badge.L{background:var(--lecture); color:#fff;}
+  .badge.T{background:var(--tutorial); color:#171400;}
+  .badge.P{background:var(--practical); color:#fff;}
+  .badge.B{background:var(--break-c); color:var(--off);}
+
+  /* ===== Today list (compact, scrolls internally) ===== */
+  .list-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin:2px 4px 8px;
+  }
+  .list-head h3{
+    font-family:'Orbitron',sans-serif; font-size:12.5px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--grigio); margin:0; font-weight:700;
+  }
+  .list-head .cnt{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio);}
+
+  .today-scroll{
+    max-height:44vh;
+    overflow-y:auto;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:var(--carbon-1);
+    padding:6px;
+    scrollbar-width:thin; scrollbar-color:var(--rosso) transparent;
+  }
+  .today-scroll::-webkit-scrollbar{width:6px;}
+  .today-scroll::-webkit-scrollbar-thumb{background:var(--rosso-dk); border-radius:3px;}
+
+  .row-item{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 10px; border-radius:10px; margin:3px 0;
+    border:1px solid transparent;
+    transition:background .15s ease;
+  }
+  .row-item.past{opacity:0.42;}
+  .row-item.live{background:rgba(225,6,0,0.12); border-color:rgba(225,6,0,0.4);}
+  .row-item.next{background:rgba(255,212,0,0.07); border-color:rgba(255,212,0,0.35);}
+  .row-item .t{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); width:58px; flex-shrink:0;
+    line-height:1.25;
+  }
+  .row-item .stripe-bar{width:4px; align-self:stretch; border-radius:3px; flex-shrink:0;}
+  .row-item.type-L .stripe-bar{background:var(--lecture);}
+  .row-item.type-T .stripe-bar{background:var(--tutorial);}
+  .row-item.type-P .stripe-bar{background:var(--practical);}
+  .row-item.type-B .stripe-bar{background:var(--break-c);}
+  .row-item .body{flex:1; min-width:0;}
+  .row-item .subj{font-weight:700; font-size:14.5px; color:#fff;}
+  .row-item .venue{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); margin-top:2px;}
+  .row-item .tag{flex-shrink:0;}
+
+  .empty-day{
+    padding:34px 16px; text-align:center; color:var(--grigio);
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.6;
+  }
+  .empty-day b{color:var(--giallo); display:block; font-family:'Orbitron',sans-serif; font-size:16px; margin-bottom:6px;}
+
+  .legend-note{
+    margin-top:16px; padding:0 4px;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grigio);
+    display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .legend-note span{display:inline-flex; align-items:center; gap:5px;}
+  .legend-note i{width:9px;height:9px;border-radius:2px; display:inline-block;}
+
+  /* ===== Full timetable overlay ===== */
+  .overlay{
+    position:fixed; inset:0; z-index:100;
+    background:rgba(4,5,6,0.6); backdrop-filter:blur(3px);
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+  .sheet{
+    width:100%; max-width:960px; max-height:92vh;
+    background:var(--carbon-1); border:1px solid var(--line);
+    border-radius:18px 18px 0 0;
+    display:flex; flex-direction:column;
+    transform:translateY(24px); transition:transform .3s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 -20px 60px -20px rgba(0,0,0,0.7);
+  }
+  .overlay.show .sheet{transform:translateY(0);}
+  .sheet-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 18px; border-bottom:1px solid var(--line);
+  }
+  .sheet-head h3{
+    font-family:'Orbitron',sans-serif; font-weight:800; font-size:15px; margin:0; letter-spacing:0.5px;
+  }
+  .sheet-head h3 small{display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:10px; color:var(--grigio); letter-spacing:1.5px; margin-top:3px;}
+  .close-btn{
+    width:34px;height:34px; border-radius:9px; background:var(--carbon-3); border:1px solid var(--line);
+    color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .close-btn:hover{border-color:var(--rosso);}
+  .sheet-body{overflow:auto; padding:14px 14px 22px;}
+
+  table.grid{border-collapse:separate; border-spacing:5px; width:100%; min-width:680px;}
+  table.grid th{
+    font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--white); padding:8px 4px; text-align:center;
+    background:linear-gradient(160deg,var(--rosso),var(--rosso-dk));
+    border-radius:8px;
+  }
+  table.grid th.timecol{background:var(--carbon-3); color:var(--grigio);}
+  table.grid td{
+    vertical-align:top; padding:0; width:120px;
+  }
+  table.grid td.timecell{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio);
+    text-align:center; padding-top:10px; width:56px; white-space:nowrap;
+  }
+  .cell{
+    min-height:64px; border-radius:9px; padding:8px 9px;
+    background:var(--carbon-2); border:1px solid var(--line);
+    display:flex; flex-direction:column; gap:5px; justify-content:center;
+    height:100%;
+  }
+  .cell.empty{background:repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 6px, transparent 6px 12px); border-style:dashed; border-color:var(--line);}
+  .cell.L{background:rgba(225,6,0,0.14); border-color:rgba(225,6,0,0.4);}
+  .cell.T{background:rgba(255,212,0,0.12); border-color:rgba(255,212,0,0.4);}
+  .cell.P{background:rgba(168,85,247,0.18); border-color:rgba(168,85,247,0.45);}
+  .cell.BR{background:var(--carbon-3); border-color:var(--line); align-items:center;}
+  .cell .top-row{display:flex; align-items:center; justify-content:space-between; gap:6px;}
+  .cell .subj{font-weight:700; font-size:13px; color:#fff; line-height:1.15;}
+  .cell .venue{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grigio);}
+  .cell .brk{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); letter-spacing:1px; text-transform:uppercase;}
+
+  .legend-full{
+    display:flex; gap:16px; flex-wrap:wrap; padding:2px 6px 10px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio);
+  }
+  .legend-full span{display:inline-flex; align-items:center; gap:6px;}
+  .legend-full i{width:11px;height:11px;border-radius:3px;}
+
+  .subj-key{
+    margin-top:10px; padding:12px 14px; background:var(--carbon-2); border:1px solid var(--line); border-radius:12px;
+  }
+  .subj-key h4{margin:0 0 8px; font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:1.5px; color:var(--grigio); text-transform:uppercase;}
+  .subj-key .row{display:flex; gap:10px; padding:4px 0; font-size:12px; border-bottom:1px dashed var(--line);}
+  .subj-key .row:last-child{border-bottom:none;}
+  .subj-key .row b{color:var(--giallo); width:64px; flex-shrink:0; font-family:'JetBrains Mono',monospace;}
+  .subj-key .row span{color:var(--off);}
+
+  @media (max-width:520px){
+    table.grid td{width:100px;}
+    .datebar .day{font-size:22px;}
+    .brand .txt b{font-size:13px;}
+  }
+</style>
 </head>
 <body>
-  <div class="header">
-    <h1>A8 Timetable</h1>
-    <div class="button-group">
-      <button id="darkModeToggle">Toggle Light Mode</button>
-      <button id="showFullTimetable" disabled>FULL TIMETABLE (always on)</button>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">A8</div>
+      <div class="txt"><b>GRID // A8</b><span>ECE · SEM V · ODD 2026</span></div>
+    </div>
+    <button class="full-btn" id="openFull"><span class="chk"></span> Full Grid</button>
+  </div>
+
+  <div class="page">
+    <div class="datebar">
+      <div>
+        <div class="day" id="dayName">—</div>
+        <div class="sub" id="dateStr">—</div>
+      </div>
+      <div class="clock" id="clockNow">--:--</div>
+    </div>
+
+    <div class="track" id="track">
+      <div class="asphalt"></div>
+      <div class="centerline"></div>
+      <div class="now-line" id="nowLine" style="left:0%"></div>
+      <div class="now-car" id="nowCar" style="left:0%">🏎️</div>
+      <div class="marks"><span>8AM</span><span>10AM</span><span>12PM</span><span>2PM</span><span>4PM</span></div>
+    </div>
+
+    <div class="hero" id="heroCard">
+      <div class="stripe"></div>
+      <div class="eyebrow"><span class="dot"></span><span id="heroLabel">STANDBY</span></div>
+      <h2 id="heroTitle">No session right now</h2>
+      <div class="meta" id="heroMeta"></div>
+    </div>
+
+    <div class="list-head">
+      <h3>Today's Laps</h3>
+      <span class="cnt" id="dayCount"></span>
+    </div>
+    <div class="today-scroll" id="todayScroll"></div>
+
+    <div class="legend-note">
+      <span><i style="background:var(--lecture)"></i>Lecture</span>
+      <span><i style="background:var(--tutorial)"></i>Tutorial</span>
+      <span><i style="background:var(--practical)"></i>Practical / Lab</span>
+      <span><i style="background:var(--break-c)"></i>Break / Blocked</span>
     </div>
   </div>
-  
-  <div id="todayScheduleContainer">
-    <h2>Today's Schedule</h2>
-    <div id="todaySchedule" class="schedule-cards"></div>
-  </div>
-  
-  <div class="table-container">
-    <table id="fullTimetable" class="visible">
-      <thead>
-        <tr>
-          <th>Day</th>
-          <th>9:00-9:50</th>
-          <th>10:00-10:50</th>
-          <th>11:00-11:50</th>
-          <th>12:00-12:50</th>
-          <th>1:00-1:50</th>
-          <th>2:00-2:50</th>
-          <th>3:00-3:50</th>
-          <th>4:00-4:50</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Monday</strong></td>
-          <td></td>
-          <td>
-            <div class="card green">
-              <p>POM</p>
-              <p>G3</p>
-            </div>
-          </td>
-          <td>
-            <div class="card red">
-              <p>DSP</p>
-              <p>TS20</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>DIP</p>
-              <p>G4</p>
-            </div>
-          </td>
-          <td></td>
-          <td>
-            <div class="card red">
-              <p>ADC</p>
-              <p>TS13</p>
-            </div>
-          </td>
-          <td></td>
-          <td></td>
-        </tr>
 
-        <tr>
-          <td><strong>Tuesday</strong></td>
-          <td colspan="2">
-            <div class="card lavender">
-              <p>AE LAB</p>
-              <p>EDC</p>
-            </div>
-          </td>
-          <td></td>
-          <td>
-            <div class="card blue">
-              <p>DIP</p>
-              <p>FF7</p>
-            </div>
-          </td>
-          <td></td>
-          <td>
-            <div class="card green">
-              <p>POM</p>
-              <p>FF5</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>DSP</p>
-              <p>FF9/FF5</p>
-            </div>
-          </td>
-          <td>
-            <div class="card green">
-              <p>TEL</p>
-              <p>FF5</p>
-            </div>
-          </td>
-        </tr>
-        
-        <tr>
-          <td><strong>Wednesday</strong></td>
-          <td colspan="2">
-            <div class="card lavender">
-              <p>ADC LAB</p>
-              <p>ADC</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>AE</p>
-              <p>G9</p>
-            </div>
-          </td>
-          <td>
-              <div class="card blue">
-              <p>ADC</p>
-              <p>FF6</p>
-            </div>
-          </td>
-          <td></td>
-          <td>
-            <div class="card red">
-              <p>POM</p>
-              <p>FF7</p>
-            </div>
-          </td>
-          <td></td>
-          <td>
-            <div class="card red">
-              <p>AE</p>
-              <p>TS16</p>
-            </div>
-          </td>
-        </tr>
-        
-        <tr>
-          <td><strong>Thursday</strong></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td>
-            <div class="card blue">
-              <p>ADC</p>
-              <p>FF5</p>
-            </div>
-          </td>
-          <td></td>
-          <td></td>
-          <td>
-            <div class="card blue">
-              <p>TEL</p>
-              <p>FF7</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>DIP</p>
-              <p>G4</p>
-            </div>
-          </td>
-        </tr>
-        
-        <tr>
-          <td><strong>Friday</strong></td>
-          <td colspan="2">
-            <div class="card lavender">
-              <p>DSP LAB</p>
-              <p>SPL</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>AE</p>
-              <p>FF6</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>ADC</p>
-              <p>FF6</p>
-            </div>
-          </td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td>
-            <div class="card green">
-              <p>TEL</p>
-              <p>FF6</p>
-            </div>
-          </td>
-        </tr>
-        
-        <tr>
-          <td><strong>Saturday</strong></td>
-          <td></td>
-          <td>
-            <div class="card blue">
-              <p>DSP</p>
-              <p>FF6</p>
-            </div>
-          </td>
-          <td>
-            <div class="card blue">
-              <p>AE</p>
-              <p>FF6</p>
-            </div>
-          </td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- Full timetable overlay -->
+  <div class="overlay" id="overlay">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Full Week Grid<small>BATCH A8 · MON – SAT</small></h3>
+        <button class="close-btn" id="closeFull">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="legend-full">
+          <span><i style="background:var(--lecture)"></i>Lecture (L)</span>
+          <span><i style="background:var(--tutorial)"></i>Tutorial (T)</span>
+          <span><i style="background:var(--practical)"></i>Practical (P)</span>
+          <span><i style="background:var(--break-c)"></i>Lunch / Block</span>
+        </div>
+        <table class="grid" id="gridTable"></table>
+
+        <div class="subj-key">
+          <h4>Subject Key</h4>
+          <div id="subjKeyBody"></div>
+        </div>
+      </div>
+    </div>
   </div>
-  
-  <script>
-    const darkModeToggle = document.getElementById('darkModeToggle');
-    const body = document.body;
-    const fullTimetable = document.getElementById('fullTimetable');
-    const todaySchedule = document.getElementById('todaySchedule');
-    const currentDay = new Date().toLocaleString('en-us', { weekday: 'long' });
-    
-    const daySchedules = {
-      Monday: [
-        { time: '10:00-10:50', subject: 'POM', location: 'G3', color: 'green' },
-        { time: '11:00-11:50', subject: 'DSP', location: 'TS20', color: 'red' },
-        { time: '12:00-12:50', subject: 'DIP', location: 'G4', color: 'blue' },
-        { time: '14:00-14:50', subject: 'ADC', location: 'TS13', color: 'red' }
-      ],
-      Tuesday: [
-        { time: '9:00-10:50', subject: 'AE LAB', location: 'EDC', color: 'lavender' },
-        { time: '12:00-12:50', subject: 'DIP', location: 'FF7', color: 'blue' },
-        { time: '14:00-14:50', subject: 'POM', location: 'FF5', color: 'green' },
-        { time: '15:00-15:50', subject: 'DSP', location: 'FF9/FF5', color: 'blue' },
-        { time: '16:00-16:50', subject: 'TEL', location: 'FF5', color: 'green' }
-      ],
-      Wednesday: [
-        { time: '9:00-10:50', subject: 'ADC LAB', location: 'ADC', color: 'lavender' },
-        { time: '11:00-11:50', subject: 'AE', location: 'G9', color: 'blue' },
-        { time: '12:00-12:50', subject: 'ADC', location: 'FF6', color: 'blue'},
-        { time: '14:00-14:50', subject: 'POM', location: 'FF7', color: 'red' },
-        { time: '16:00-16:50', subject: 'AE', location: 'TS16', color: 'red' }
-      ],
-      Thursday: [
-        { time: '12:00-12:50', subject: 'ADC', location: 'FF5', color: 'blue' },
-        { time: '15:00-15:50', subject: 'TEL', location: 'FF7', color: 'blue' },
-        { time: '16:00-16:50', subject: 'DIP', location: 'G4', color: 'blue' }
-      ],
-      Friday: [
-        { time: '9:00-10:50', subject: 'DSP LAB', location: 'SPL', color: 'lavender' },
-        { time: '11:00-11:50', subject: 'AE', location: 'FF6', color: 'blue' },
-        { time: '12:00-12:50', subject: 'ADC', location: 'FF6', color: 'blue' },
-        { time: '16:00-16:50', subject: 'TEL', location: 'FF6', color: 'green' }
-      ],
-      Saturday: [
-        { time: '10:00-10:50', subject: 'DSP', location: 'FF6', color: 'blue' },
-        { time: '11:00-11:50', subject: 'AE', location: 'FF6', color: 'blue' }
-      ]
-    };
-    
-    function parseTime(timeStr) {
-      let [hour, minute] = timeStr.split(':').map(Number);
-      if (hour < 7) hour += 12;
-      return hour * 60 + minute;
+
+<script>
+/* ============ DATA ============ */
+// Times as 24h decimal hours for easy math (8 => 8:00, 13 => 1:00 PM)
+const SLOTS = [
+  {s:8, e:9,  label:"8-9 AM"},
+  {s:9, e:10, label:"9-10 AM"},
+  {s:10,e:11, label:"10-11 AM"},
+  {s:11,e:12, label:"11-12 PM"},
+  {s:12,e:13, label:"12-1 PM"},
+  {s:13,e:14, label:"1-2 PM"},
+  {s:14,e:15, label:"2-3 PM"},
+  {s:15,e:16, label:"3-4 PM"},
+  {s:16,e:17, label:"4-5 PM"},
+];
+
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; // JS getDay() order
+const DAY_LABELS = { Mon:"Monday", Tue:"Tuesday", Wed:"Wednesday", Thu:"Thursday", Fri:"Friday", Sat:"Saturday" };
+const WEEK_ORDER = ["Mon","Tue","Wed","Thu","Fri","Sat"];
+
+// Subject legend
+const SUBJECTS = {
+  DSA:  {full:"Data Structures & Algorithms", code:"CI518"},
+  HSS:  {full:"Indian Constitution", code:"HS311"},
+  EMFT: {full:"EMFT", code:"EC321"},
+  MLSP: {full:"ML for Signal Processing", code:""},
+  DHD:  {full:"Digital Hardware Design", code:""},
+  DM:   {full:"Discrete Mathematics", code:""},
+};
+
+// type: L / T / P ; kind: 'class' or 'break'
+function C(start,end,type,subj,venue){ return {start,end,type,kind:'class',subj,venue}; }
+function BR(start,end,label){ return {start,end,type:'B',kind:'break',label}; }
+
+const SCHEDULE = {
+  Mon:[
+    C(11,12,'T','DSA','TR305 | TKT'),
+    BR(12,13,"Lunch"),
+    C(13,14,'L','HSS','G5 | YN'),
+    C(15,16,'L','DSA','G2 | AJP'),
+  ],
+  Tue:[
+    C(8,9,'L','DM','CR401 | NF2'),
+    C(9,10,'L','MLSP','CR325 | MNA'),
+    C(10,11,'L','EMFT','G8 | RB'),
+    BR(12,13,"Lunch"),
+    C(15,16,'L','HSS','CS4 | YN'),
+  ],
+  Wed:[
+    C(9,10,'L','DHD','FF4 | MN'),
+    BR(12,13,"Lunch"),
+    C(13,14,'L','DSA','G2 | AJP'),
+  ],
+  Thu:[
+    C(8,9,'L','DHD','CR301 | MN'),
+    C(9,10,'L','DM','CR425 | NF2'),
+    C(11,12,'L','HSS','CS4 | YN'),
+    BR(12,13,"Lunch"),
+    C(14,15,'P','EMFT','ACL, BPL'),
+    C(15,16,'P','EMFT','VNS, RGS'),
+  ],
+  Fri:[
+    C(8,9,'L','DM','CR425 | NF2'),
+    C(9,10,'L','MLSP','CR325 | MNA'),
+    C(10,11,'L','DSA','LT3 | AJP'),
+    C(11,12,'L','EMFT','G5 | RB'),
+    BR(12,13,"Lunch"),
+    C(14,15,'P','DSA','CL18'),
+    C(15,16,'P','DSA','SRG, TRN'),
+  ],
+  Sat:[
+    C(8,9,'L','MLSP','G5 | MNA'),
+    C(9,10,'L','DHD','G2 | MN'),
+    C(10,11,'L','EMFT','G9 | RB'),
+    C(11,12,'T','EMFT','TS12 | RB'),
+    BR(12,13,"Lunch"),
+  ],
+};
+
+/* ============ HELPERS ============ */
+function fmtHour(h){
+  const hh = Math.floor(h);
+  const mm = Math.round((h-hh)*60);
+  const ampm = hh>=12 ? 'PM':'AM';
+  let disp = hh%12; if(disp===0) disp=12;
+  return disp+":"+String(mm).padStart(2,'0')+" "+ampm;
+}
+function nowDecimal(d){ return d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600; }
+
+/* ============ RENDER: header/date/clock ============ */
+function renderHeader(now){
+  const dayShort = WEEK_ORDER.includes(DAYS[now.getDay()]) ? DAYS[now.getDay()] : null;
+  document.getElementById('dayName').textContent = dayShort ? DAY_LABELS[dayShort] : "Sunday";
+  document.getElementById('dateStr').textContent = now.toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'});
+  let h = now.getHours()%12; if(h===0) h=12;
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const ap = now.getHours()>=12 ? 'PM':'AM';
+  document.getElementById('clockNow').textContent = h+":"+m+" "+ap;
+  return dayShort;
+}
+
+/* ============ RENDER: track strip ============ */
+function renderTrack(dayItems, now){
+  const track = document.getElementById('track');
+  // clear old segs
+  track.querySelectorAll('.seg').forEach(el=>el.remove());
+  const dayStart=8, dayEnd=17, span=dayEnd-dayStart;
+  (dayItems||[]).forEach(item=>{
+    if(item.kind!=='class') return;
+    const left = ((item.start-dayStart)/span)*100;
+    const width = ((item.end-item.start)/span)*100;
+    const seg = document.createElement('div');
+    seg.className = 'seg ' + (item.type==='L'?'lecture':item.type==='T'?'tutorial':'practical');
+    seg.style.left = left+"%";
+    seg.style.width = width+"%";
+    track.appendChild(seg);
+  });
+  const nowH = nowDecimal(now);
+  let pct = ((nowH-dayStart)/span)*100;
+  pct = Math.max(0, Math.min(100, pct));
+  document.getElementById('nowLine').style.left = pct+"%";
+  document.getElementById('nowCar').style.left = pct+"%";
+}
+
+/* ============ RENDER: hero + list ============ */
+function renderTodayPanel(dayShort, now){
+  const items = (SCHEDULE[dayShort]||[]).slice().sort((a,b)=>a.start-b.start);
+  const nowH = nowDecimal(now);
+
+  const heroCard = document.getElementById('heroCard');
+  const heroLabel = document.getElementById('heroLabel');
+  const heroTitle = document.getElementById('heroTitle');
+  const heroMeta = document.getElementById('heroMeta');
+
+  let current=null, next=null;
+  for(const it of items){
+    if(nowH>=it.start && nowH<it.end){ current=it; break; }
+  }
+  if(!current){
+    for(const it of items){ if(it.start>nowH){ next=it; break; } }
+  }
+
+  heroMeta.innerHTML='';
+  if(current && current.kind==='class'){
+    heroCard.classList.add('live');
+    heroLabel.textContent = 'LIVE NOW';
+    heroTitle.textContent = SUBJECTS[current.subj].full;
+    heroMeta.innerHTML = `
+      <span class="badge ${current.type}">${current.type==='L'?'LECTURE':current.type==='T'?'TUTORIAL':'PRACTICAL'}</span>
+      <span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>
+      <span class="chip venue">${current.venue}</span>`;
+  } else if(current && current.kind==='break'){
+    heroCard.classList.remove('live');
+    heroLabel.textContent = current.label==='Lunch' ? 'ON BREAK' : 'BLOCKED SLOT';
+    heroTitle.textContent = current.label==='Lunch' ? 'Lunch break' : 'Reserved / no class';
+    heroMeta.innerHTML = `<span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>`;
+  } else if(next){
+    heroCard.classList.remove('live');
+    heroLabel.textContent = 'UP NEXT';
+    if(next.kind==='class'){
+      heroTitle.textContent = SUBJECTS[next.subj].full;
+      heroMeta.innerHTML = `
+        <span class="badge ${next.type}">${next.type==='L'?'LECTURE':next.type==='T'?'TUTORIAL':'PRACTICAL'}</span>
+        <span class="chip time">Starts ${fmtHour(next.start)}</span>
+        <span class="chip venue">${next.venue}</span>`;
+    } else {
+      heroTitle.textContent = next.label;
+      heroMeta.innerHTML = `<span class="chip time">Starts ${fmtHour(next.start)}</span>`;
     }
-    
-    function renderTodaySchedule() {
-      const now = new Date();
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-      const slots = daySchedules[currentDay];
-      
-      if (slots) {
-        todaySchedule.innerHTML = slots.map(slot => {
-          const [startStr, endStr] = slot.time.split('-');
-          const start = parseTime(startStr.trim());
-          const end = parseTime(endStr.trim());
-          const isCurrent = currentMinutes >= start && currentMinutes < end;
-          const remaining = isCurrent ? end - currentMinutes : null;
-          
-          return `
-            <div class="schedule-card ${slot.color} ${isCurrent ? 'current' : ''}">
-              <p><strong>${slot.time}</strong></p>
-              <p>${slot.subject}</p>
-              <p>${slot.location}</p>
-              ${isCurrent ? `<p>Remaining: ${remaining} min</p>` : ''}
-            </div>
-          `;
-        }).join('');
+  } else {
+    heroCard.classList.remove('live');
+    heroLabel.textContent = 'STANDBY';
+    heroTitle.textContent = items.length ? 'Day complete — no more sessions' : 'No classes scheduled today';
+  }
+
+  // list
+  const scroll = document.getElementById('todayScroll');
+  document.getElementById('dayCount').textContent = items.filter(i=>i.kind==='class').length + ' session(s)';
+  scroll.innerHTML='';
+  if(!items.length){
+    scroll.innerHTML = `<div class="empty-day"><b>PIT LANE CLOSED</b>No sessions scheduled for this day.<br>Enjoy the rest.</div>`;
+    return;
+  }
+  items.forEach(it=>{
+    const row = document.createElement('div');
+    const state = (nowH>=it.end) ? 'past' : (current===it ? 'live' : (next===it ? 'next':''));
+    row.className = `row-item type-${it.type} ${state}`;
+    if(it.kind==='class'){
+      row.innerHTML = `
+        <div class="t">${fmtHour(it.start)}<br>${fmtHour(it.end)}</div>
+        <div class="stripe-bar"></div>
+        <div class="body">
+          <div class="subj">${it.subj}</div>
+          <div class="venue">${SUBJECTS[it.subj].full}</div>
+        </div>
+        <div class="tag">
+          <div class="badge ${it.type}">${it.type}</div>
+          <div class="chip venue" style="margin-top:6px;">${it.venue}</div>
+        </div>`;
+    } else {
+      row.innerHTML = `
+        <div class="t">${fmtHour(it.start)}<br>${fmtHour(it.end)}</div>
+        <div class="stripe-bar"></div>
+        <div class="body"><div class="subj">${it.label}</div></div>
+        <div class="tag"><div class="badge B">—</div></div>`;
+    }
+    scroll.appendChild(row);
+  });
+
+  // auto-scroll to current/next
+  requestAnimationFrame(()=>{
+    const target = scroll.querySelector('.row-item.live') || scroll.querySelector('.row-item.next');
+    if(target){
+      scroll.scrollTo({top: target.offsetTop - 8, behavior:'smooth'});
+    }
+  });
+}
+
+/* ============ RENDER: full grid ============ */
+function buildFullGrid(){
+  const table = document.getElementById('gridTable');
+  let html = '<thead><tr><th class="timecol">Time</th>';
+  WEEK_ORDER.forEach(d=> html += `<th>${DAY_LABELS[d]}</th>`);
+  html += '</tr></thead><tbody>';
+
+  SLOTS.forEach(slot=>{
+    html += `<tr><td class="timecell">${slot.label}</td>`;
+    WEEK_ORDER.forEach(d=>{
+      const items = SCHEDULE[d]||[];
+      const match = items.find(it=> it.start===slot.s );
+      if(match && match.kind==='class'){
+        html += `<td><div class="cell ${match.type}">
+          <div class="top-row"><span class="badge ${match.type}">${match.type}</span></div>
+          <div class="subj">${match.subj}</div>
+          <div class="venue">${match.venue}</div>
+        </div></td>`;
+      } else if(match && match.kind==='break'){
+        html += `<td><div class="cell BR"><div class="brk">${match.label}</div></div></td>`;
       } else {
-        todaySchedule.innerHTML = '<p>No Classes Today</p>';
+        html += `<td><div class="cell empty"></div></td>`;
       }
-    }
-    
-    renderTodaySchedule();
-    setInterval(renderTodaySchedule, 10000);
-    
-    darkModeToggle.addEventListener('click', () => {
-      body.classList.toggle('light-mode');
-      darkModeToggle.textContent = body.classList.contains('light-mode') 
-        ? 'Toggle Dark Mode' 
-        : 'Toggle Light Mode';
-      localStorage.setItem('lightMode', body.classList.contains('light-mode'));
     });
-    
-    if (localStorage.getItem('lightMode') === 'true') {
-      body.classList.add('light-mode');
-      darkModeToggle.textContent = 'Toggle Dark Mode';
-    }
-    
-    fullTimetable.classList.add('visible');
-  </script>
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+
+  const keyBody = document.getElementById('subjKeyBody');
+  keyBody.innerHTML = Object.entries(SUBJECTS).map(([abbr,info])=>
+    `<div class="row"><b>${abbr}</b><span>${info.full} <span style="color:var(--grigio)">(${info.code})</span></span></div>`
+  ).join('');
+}
+
+/* ============ TICK ============ */
+function tick(){
+  const now = new Date();
+  const dayShort = renderHeader(now);
+  const items = SCHEDULE[dayShort] || [];
+  renderTrack(items, now);
+  renderTodayPanel(dayShort, now);
+}
+
+tick();
+setInterval(tick, 30000); // refresh every 30s
+
+/* ============ Overlay open/close ============ */
+const overlay = document.getElementById('overlay');
+document.getElementById('openFull').addEventListener('click', ()=>{
+  buildFullGrid();
+  overlay.classList.add('show');
+  document.body.style.overflow='hidden';
+});
+document.getElementById('closeFull').addEventListener('click', closeOverlay);
+overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeOverlay(); });
+function closeOverlay(){
+  overlay.classList.remove('show');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeOverlay(); });
+</script>
 </body>
 </html>
-
-
