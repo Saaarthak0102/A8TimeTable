@@ -1272,7 +1272,23 @@
       if (scroll.dataset.renderState === activeStateKey && scroll.children.length > 0) {
         return;
       }
+
+      // If already rendered for this day, update row states in-place without re-rendering DOM or auto-scrolling
+      if (scroll.dataset.renderedDay === dayShort && scroll.children.length === items.length && !scroll.querySelector('.empty-day')) {
+        scroll.dataset.renderState = activeStateKey;
+        Array.from(scroll.children).forEach((row, idx) => {
+          const it = items[idx];
+          if (!it) return;
+          const state = (nowH >= it.end) ? 'past' : (current === it ? 'live' : (next === it ? 'next' : ''));
+          row.className = `row-item type-${it.type} ${state}`;
+        });
+        return;
+      }
+
+      const isInitialRender = scroll.dataset.autoScrolledDay !== dayShort;
+      scroll.dataset.renderedDay = dayShort;
       scroll.dataset.renderState = activeStateKey;
+      scroll.dataset.autoScrolledDay = dayShort;
 
       scroll.innerHTML = '';
       if (!items.length) {
@@ -1306,14 +1322,16 @@
         scroll.appendChild(row);
       });
 
-      // auto-scroll to current/next when active state changes or on initial render
-      requestAnimationFrame(() => {
-        const target = scroll.querySelector('.row-item.live') || scroll.querySelector('.row-item.next');
-        if (target) {
-          const topPos = target.offsetTop - (target.offsetParent === scroll ? 0 : scroll.offsetTop) - 8;
-          scroll.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
-        }
-      });
+      // Only auto-scroll on initial load of the day so manual user scrolling is never interrupted on tick/refresh
+      if (isInitialRender) {
+        requestAnimationFrame(() => {
+          const target = scroll.querySelector('.row-item.live') || scroll.querySelector('.row-item.next');
+          if (target && typeof target.offsetTop === 'number') {
+            const topPos = target.offsetTop - (target.offsetParent === scroll ? 0 : scroll.offsetTop) - 8;
+            scroll.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+          }
+        });
+      }
     }
 
     /* ============ RENDER: full grid ============ */
