@@ -122,7 +122,9 @@
   .track .seg{
     position:absolute; top:8px; bottom:8px; border-radius:6px;
     background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.07);
+    animation:segIn .4s ease backwards;
   }
+  @keyframes segIn{from{opacity:0;}to{opacity:1;}}
   .track .seg.lecture{background:rgba(225,6,0,0.35); border-color:rgba(225,6,0,0.6);}
   .track .seg.tutorial{background:rgba(255,212,0,0.30); border-color:rgba(255,212,0,0.55);}
   .track .seg.practical{background:rgba(168,85,247,0.35); border-color:rgba(168,85,247,0.6);}
@@ -168,10 +170,13 @@
     letter-spacing:0.3px;
   }
   .hero .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .hero.pop{animation:heroIn .38s cubic-bezier(.2,.8,.2,1);}
+  @keyframes heroIn{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:translateY(0);}}
   .chip{
     font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700;
     padding:6px 10px; border-radius:7px; letter-spacing:0.5px;
     background:var(--carbon-3); color:var(--off); border:1px solid var(--line);
+    transition:transform .15s ease, border-color .15s ease;
   }
   .chip.venue::before{content:"📍 ";}
   .chip.time::before{content:"⏱ ";}
@@ -179,6 +184,11 @@
     display:inline-flex; align-items:center; justify-content:center;
     font-family:'Orbitron',sans-serif; font-weight:800; font-size:11px;
     padding:5px 9px; border-radius:7px; letter-spacing:1px; color:#0b0b0d;
+    transition:transform .15s ease;
+  }
+  @media (hover:hover){
+    .chip:hover{transform:scale(1.04); border-color:var(--rosso);}
+    .badge:hover{transform:scale(1.08);}
   }
   .badge.L{background:var(--lecture); color:#fff;}
   .badge.T{background:var(--tutorial); color:#171400;}
@@ -194,7 +204,8 @@
     font-family:'Orbitron',sans-serif; font-size:12.5px; letter-spacing:2px; text-transform:uppercase;
     color:var(--grigio); margin:0; font-weight:700;
   }
-  .list-head .cnt{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio);}
+  .list-head .cnt{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); transition:color .2s ease;}
+  .list-head .cnt.flash{color:var(--giallo);}
 
   .today-scroll{
     max-height:44vh;
@@ -213,7 +224,10 @@
     padding:11px 10px; border-radius:10px; margin:3px 0;
     border:1px solid transparent;
     transition:background .15s ease;
+    animation:rowIn .3s cubic-bezier(.2,.8,.2,1) backwards;
+    animation-delay:var(--row-delay, 0ms);
   }
+  @keyframes rowIn{from{opacity:0; transform:translateY(6px);}to{opacity:1; transform:translateY(0);}}
   .row-item.past{opacity:0.42;}
   .row-item.live{background:rgba(225,6,0,0.12); border-color:rgba(225,6,0,0.4);}
   .row-item.next{background:rgba(255,212,0,0.07); border-color:rgba(255,212,0,0.35);}
@@ -274,7 +288,8 @@
     width:34px;height:34px; border-radius:9px; background:var(--carbon-3); border:1px solid var(--line);
     color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
   }
-  .close-btn:hover{border-color:var(--rosso);}
+  .close-btn{transition:transform .15s ease, border-color .15s ease;}
+  .close-btn:hover{border-color:var(--rosso); transform:rotate(90deg);}
   .sheet-body{overflow:auto; padding:14px 14px 22px;}
 
   table.grid{border-collapse:separate; border-spacing:5px; width:100%; min-width:680px;}
@@ -297,7 +312,10 @@
     background:var(--carbon-2); border:1px solid var(--line);
     display:flex; flex-direction:column; gap:5px; justify-content:center;
     height:100%;
+    animation:cellIn .32s cubic-bezier(.2,.8,.2,1) backwards;
+    animation-delay:var(--cell-delay, 0ms);
   }
+  @keyframes cellIn{from{opacity:0; transform:scale(.96);}to{opacity:1; transform:scale(1);}}
   .cell.empty{background:repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 6px, transparent 6px 12px); border-style:dashed; border-color:var(--line);}
   .cell.L{background:rgba(225,6,0,0.14); border-color:rgba(225,6,0,0.4);}
   .cell.T{background:rgba(255,212,0,0.12); border-color:rgba(255,212,0,0.4);}
@@ -328,6 +346,12 @@
     table.grid td{width:100px;}
     .datebar .day{font-size:22px;}
     .brand .txt b{font-size:13px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .row-item, .cell, .seg, .hero.pop{animation:none !important;}
+    .hero.live .dot{animation:none !important;}
+    .chip, .badge, .close-btn, .now-line, .now-car{transition:none !important;}
   }
 </style>
 </head>
@@ -535,6 +559,7 @@ function renderTodayPanel(dayShort, now){
   const heroLabel = document.getElementById('heroLabel');
   const heroTitle = document.getElementById('heroTitle');
   const heroMeta = document.getElementById('heroMeta');
+  const prevHeroTitle = heroTitle.textContent;
 
   let current=null, next=null;
   for(const it of items){
@@ -577,18 +602,33 @@ function renderTodayPanel(dayShort, now){
     heroTitle.textContent = items.length ? 'Day complete — no more sessions' : 'No classes scheduled today';
   }
 
+  if(heroTitle.textContent !== prevHeroTitle){
+    heroCard.classList.remove('pop');
+    void heroCard.offsetWidth; // restart animation
+    heroCard.classList.add('pop');
+  }
+
   // list
   const scroll = document.getElementById('todayScroll');
-  document.getElementById('dayCount').textContent = items.filter(i=>i.kind==='class').length + ' session(s)';
+  const dayCount = document.getElementById('dayCount');
+  const newCount = items.filter(i=>i.kind==='class').length + ' session(s)';
+  if(dayCount.textContent !== newCount){
+    dayCount.classList.remove('flash');
+    void dayCount.offsetWidth;
+    dayCount.textContent = newCount;
+    dayCount.classList.add('flash');
+    setTimeout(()=>dayCount.classList.remove('flash'), 900);
+  }
   scroll.innerHTML='';
   if(!items.length){
     scroll.innerHTML = `<div class="empty-day"><b>PIT LANE CLOSED</b>No sessions scheduled for this day.<br>Enjoy the rest.</div>`;
     return;
   }
-  items.forEach(it=>{
+  items.forEach((it, idx)=>{
     const row = document.createElement('div');
     const state = (nowH>=it.end) ? 'past' : (current===it ? 'live' : (next===it ? 'next':''));
     row.className = `row-item type-${it.type} ${state}`;
+    row.style.setProperty('--row-delay', Math.min(idx*40, 320)+'ms');
     if(it.kind==='class'){
       row.innerHTML = `
         <div class="t">${fmtHour(it.start)}<br>${fmtHour(it.end)}</div>
@@ -648,6 +688,12 @@ function buildFullGrid(){
   });
   html += '</tbody>';
   table.innerHTML = html;
+
+  table.querySelectorAll('tbody tr').forEach((tr, rowIdx)=>{
+    tr.querySelectorAll('.cell').forEach(cell=>{
+      cell.style.setProperty('--cell-delay', Math.min(rowIdx*30, 300)+'ms');
+    });
+  });
 
   const keyBody = document.getElementById('subjKeyBody');
   keyBody.innerHTML = Object.entries(SUBJECTS).map(([abbr,info])=>
