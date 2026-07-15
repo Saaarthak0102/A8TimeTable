@@ -501,6 +501,7 @@
     }
 
     .today-scroll {
+      position: relative;
       max-height: 44vh;
       overflow-y: auto;
       border-radius: 14px;
@@ -1266,6 +1267,13 @@
         dayCount.classList.add('flash');
         setTimeout(() => dayCount.classList.remove('flash'), 900);
       }
+
+      const activeStateKey = dayShort + '_' + items.map(it => (nowH >= it.end ? 'p' : (current === it ? 'l' : (next === it ? 'n' : '')))).join('-');
+      if (scroll.dataset.renderState === activeStateKey && scroll.children.length > 0) {
+        return;
+      }
+      scroll.dataset.renderState = activeStateKey;
+
       scroll.innerHTML = '';
       if (!items.length) {
         scroll.innerHTML = `<div class="empty-day"><b>PIT LANE CLOSED</b>No sessions scheduled for this day.<br>Enjoy the rest.</div>`;
@@ -1298,11 +1306,12 @@
         scroll.appendChild(row);
       });
 
-      // auto-scroll to current/next
+      // auto-scroll to current/next when active state changes or on initial render
       requestAnimationFrame(() => {
         const target = scroll.querySelector('.row-item.live') || scroll.querySelector('.row-item.next');
         if (target) {
-          scroll.scrollTo({ top: target.offsetTop - 8, behavior: 'smooth' });
+          const topPos = target.offsetTop - (target.offsetParent === scroll ? 0 : scroll.offsetTop) - 8;
+          scroll.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
         }
       });
     }
