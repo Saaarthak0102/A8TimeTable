@@ -1,372 +1,973 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A8 // Grid — Race Week Timetable</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A8 // Grid — Race Week Timetable</title>
 
-<!-- PWA / Phone Shortcut Icons & Manifest -->
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#e10600">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="A8 Grid">
+  <!-- PWA / Phone Shortcut Icons & Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#e10600">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="A8 Grid">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --carbon-0:#08090b;
-    --carbon-1:#111317;
-    --carbon-2:#1a1d22;
-    --carbon-3:#24272d;
-    --line:#2e323a;
-    --rosso:#e10600;
-    --rosso-dk:#a60400;
-    --giallo:#ffd400;
-    --grigio:#9aa1ab;
-    --white:#f3f4f6;
-    --off:#c7cbd2;
-    --lecture:#e10600;
-    --tutorial:#ffd400;
-    --practical:#a855f7;
-    --break-c:#3a3f47;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;height:100%;}
-  body{
-    background:
-      radial-gradient(ellipse at 20% -10%, rgba(225,6,0,0.16), transparent 55%),
-      radial-gradient(ellipse at 100% 0%, rgba(255,212,0,0.08), transparent 45%),
-      repeating-linear-gradient(115deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 6px),
-      var(--carbon-0);
-    color:var(--white);
-    font-family:'Titillium Web', sans-serif;
-    min-height:100%;
-    overflow-x:hidden;
-  }
-  ::selection{background:var(--rosso);color:#fff;}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --carbon-0: #08090b;
+      --carbon-1: #111317;
+      --carbon-2: #1a1d22;
+      --carbon-3: #24272d;
+      --line: #2e323a;
+      --rosso: #e10600;
+      --rosso-dk: #a60400;
+      --giallo: #ffd400;
+      --grigio: #9aa1ab;
+      --white: #f3f4f6;
+      --off: #c7cbd2;
+      --lecture: #e10600;
+      --tutorial: #ffd400;
+      --practical: #a855f7;
+      --break-c: #3a3f47;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-  /* ===== Top bar ===== */
-  .topbar{
-    position:sticky; top:0; z-index:40;
-    display:flex; align-items:center; justify-content:space-between;
-    gap:12px;
-    padding:calc(14px + var(--safe-top)) 18px 12px;
-    background:linear-gradient(180deg, rgba(8,9,11,0.97), rgba(8,9,11,0.86) 70%, rgba(8,9,11,0));
-    backdrop-filter:blur(6px);
-  }
-  .brand{display:flex; align-items:center; gap:10px;}
-  .brand .mark{
-    width:34px;height:34px;border-radius:8px;
-    background:linear-gradient(145deg,var(--rosso),var(--rosso-dk));
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Orbitron',sans-serif; font-weight:800; font-size:14px; color:#fff;
-    box-shadow:0 0 0 1px rgba(255,255,255,0.08), 0 6px 16px -6px rgba(225,6,0,0.8);
-    flex-shrink:0;
-  }
-  .brand .txt{line-height:1;}
-  .brand .txt b{
-    font-family:'Orbitron',sans-serif; font-weight:800; font-size:15px; letter-spacing:0.5px;
-    display:block; color:var(--white);
-  }
-  .brand .txt span{
-    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grigio); letter-spacing:1.5px;
-  }
-  .full-btn{
-    display:flex; align-items:center; gap:8px;
-    background:var(--carbon-2); border:1px solid var(--line);
-    color:var(--white); font-family:'Titillium Web'; font-weight:700; font-size:12.5px;
-    letter-spacing:0.6px; text-transform:uppercase;
-    padding:10px 14px; border-radius:10px; cursor:pointer;
-    transition:transform .15s ease, border-color .15s ease, background .15s ease;
-    white-space:nowrap;
-  }
-  .full-btn:hover{border-color:var(--rosso); background:var(--carbon-3);}
-  .full-btn:active{transform:scale(0.96);}
-  .full-btn .chk{
-    width:14px;height:14px;border-radius:3px;flex-shrink:0;
-    background-image:linear-gradient(45deg,#000 25%,transparent 25%,transparent 75%,#000 75%),
-                      linear-gradient(45deg,#000 25%,transparent 25%,transparent 75%,#000 75%);
-    background-size:7px 7px; background-position:0 0,3.5px 3.5px;
-    background-color:#fff; opacity:.9;
-  }
+    * {
+      box-sizing: border-box;
+    }
 
-  /* ===== Page container ===== */
-  .page{max-width:640px; margin:0 auto; padding:4px 18px 28px;}
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
 
-  .datebar{
-    display:flex; align-items:baseline; justify-content:space-between;
-    margin:6px 2px 14px;
-  }
-  .datebar .day{
-    font-family:'Orbitron',sans-serif; font-weight:900; font-size:26px; color:var(--white);
-    letter-spacing:0.5px;
-  }
-  .datebar .sub{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--grigio);}
-  .clock{
-    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px; color:var(--giallo);
-    letter-spacing:1px;
-  }
+    body {
+      background:
+        radial-gradient(ellipse at 20% -10%, rgba(225, 6, 0, 0.16), transparent 55%),
+        radial-gradient(ellipse at 100% 0%, rgba(255, 212, 0, 0.08), transparent 45%),
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 6px),
+        var(--carbon-0);
+      color: var(--white);
+      font-family: 'Titillium Web', sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
 
-  /* ===== Track progress strip (signature element) ===== */
-  .track{
-    position:relative; height:56px; margin:6px 2px 22px;
-    border-radius:10px; overflow:hidden;
-    background:var(--carbon-1); border:1px solid var(--line);
-  }
-  .track .asphalt{
-    position:absolute; inset:0;
-    background:repeating-linear-gradient(90deg, transparent 0 26px, rgba(255,255,255,0.05) 26px 28px);
-  }
-  .track .centerline{
-    position:absolute; left:0; right:0; top:50%; height:2px; transform:translateY(-50%);
-    background:repeating-linear-gradient(90deg, var(--giallo) 0 10px, transparent 10px 20px);
-    opacity:0.55;
-  }
-  .track .seg{
-    position:absolute; top:8px; bottom:8px; border-radius:6px;
-    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.07);
-    animation:segIn .4s ease backwards;
-  }
-  @keyframes segIn{from{opacity:0;}to{opacity:1;}}
-  .track .seg.lecture{background:rgba(225,6,0,0.35); border-color:rgba(225,6,0,0.6);}
-  .track .seg.tutorial{background:rgba(255,212,0,0.30); border-color:rgba(255,212,0,0.55);}
-  .track .seg.practical{background:rgba(168,85,247,0.35); border-color:rgba(168,85,247,0.6);}
-  .track .now-car{
-    position:absolute; top:50%; width:0; height:0;
-    transform:translate(-50%,-50%);
-    font-size:20px; filter:drop-shadow(0 0 6px rgba(225,6,0,0.9));
-    transition:left 1s linear;
-    z-index:5;
-  }
-  .track .now-line{
-    position:absolute; top:2px; bottom:2px; width:2px; background:var(--giallo);
-    box-shadow:0 0 8px var(--giallo); transition:left 1s linear; z-index:4;
-  }
-  .track .marks{position:absolute; left:6px; right:6px; bottom:2px; display:flex; justify-content:space-between;}
-  .track .marks span{font-family:'JetBrains Mono',monospace; font-size:8.5px; color:var(--grigio);}
+    ::selection {
+      background: var(--rosso);
+      color: #fff;
+    }
 
-  /* ===== Hero / current class card ===== */
-  .hero{
-    position:relative; border-radius:16px; padding:18px 18px 16px;
-    background:linear-gradient(160deg, var(--carbon-2), var(--carbon-1));
-    border:1px solid var(--line);
-    margin-bottom:18px;
-    overflow:hidden;
-  }
-  .hero.live{border-color:rgba(225,6,0,0.55); box-shadow:0 0 0 1px rgba(225,6,0,0.15), 0 12px 30px -14px rgba(225,6,0,0.5);}
-  .hero .stripe{
-    position:absolute; right:-40px; top:-40px; width:140px; height:140px;
-    background:conic-gradient(from 220deg, var(--rosso), transparent 40%);
-    opacity:0.25; filter:blur(2px);
-  }
-  .hero .eyebrow{
-    display:flex; align-items:center; gap:8px;
-    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:2px; text-transform:uppercase;
-    color:var(--grigio); margin-bottom:10px;
-  }
-  .hero.live .eyebrow{color:var(--rosso);}
-  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
-  .hero.live .dot{animation:pulse 1.4s ease-in-out infinite;}
-  @keyframes pulse{0%,100%{opacity:1; box-shadow:0 0 0 0 rgba(225,6,0,0.6);}50%{opacity:0.6; box-shadow:0 0 0 6px rgba(225,6,0,0);}}
-  .hero h2{
-    font-family:'Orbitron',sans-serif; font-weight:800; font-size:21px; margin:0 0 6px; color:#fff;
-    letter-spacing:0.3px;
-  }
-  .hero .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
-  .hero.pop{animation:heroIn .38s cubic-bezier(.2,.8,.2,1);}
-  @keyframes heroIn{from{opacity:0; transform:translateY(8px);}to{opacity:1; transform:translateY(0);}}
-  .chip{
-    font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700;
-    padding:6px 10px; border-radius:7px; letter-spacing:0.5px;
-    background:var(--carbon-3); color:var(--off); border:1px solid var(--line);
-    transition:transform .15s ease, border-color .15s ease;
-  }
-  .chip.venue::before{content:"📍 ";}
-  .chip.time::before{content:"⏱ ";}
-  .badge{
-    display:inline-flex; align-items:center; justify-content:center;
-    font-family:'Orbitron',sans-serif; font-weight:800; font-size:11px;
-    padding:5px 9px; border-radius:7px; letter-spacing:1px; color:#0b0b0d;
-    transition:transform .15s ease;
-  }
-  @media (hover:hover){
-    .chip:hover{transform:scale(1.04); border-color:var(--rosso);}
-    .badge:hover{transform:scale(1.08);}
-  }
-  .badge.L{background:var(--lecture); color:#fff;}
-  .badge.T{background:var(--tutorial); color:#171400;}
-  .badge.P{background:var(--practical); color:#fff;}
-  .badge.B{background:var(--break-c); color:var(--off);}
+    /* ===== Top bar ===== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(14px + var(--safe-top)) 18px 12px;
+      background: linear-gradient(180deg, rgba(8, 9, 11, 0.97), rgba(8, 9, 11, 0.86) 70%, rgba(8, 9, 11, 0));
+      backdrop-filter: blur(6px);
+    }
 
-  /* ===== Today list (compact, scrolls internally) ===== */
-  .list-head{
-    display:flex; align-items:center; justify-content:space-between;
-    margin:2px 4px 8px;
-  }
-  .list-head h3{
-    font-family:'Orbitron',sans-serif; font-size:12.5px; letter-spacing:2px; text-transform:uppercase;
-    color:var(--grigio); margin:0; font-weight:700;
-  }
-  .list-head .cnt{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); transition:color .2s ease;}
-  .list-head .cnt.flash{color:var(--giallo);}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  .today-scroll{
-    max-height:44vh;
-    overflow-y:auto;
-    border-radius:14px;
-    border:1px solid var(--line);
-    background:var(--carbon-1);
-    padding:6px;
-    scrollbar-width:thin; scrollbar-color:var(--rosso) transparent;
-  }
-  .today-scroll::-webkit-scrollbar{width:6px;}
-  .today-scroll::-webkit-scrollbar-thumb{background:var(--rosso-dk); border-radius:3px;}
+    .brand .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, var(--rosso), var(--rosso-dk));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 16px -6px rgba(225, 6, 0, 0.8);
+      flex-shrink: 0;
+    }
 
-  .row-item{
-    display:flex; align-items:center; gap:12px;
-    padding:11px 10px; border-radius:10px; margin:3px 0;
-    border:1px solid transparent;
-    transition:background .15s ease;
-    animation:rowIn .3s cubic-bezier(.2,.8,.2,1) backwards;
-    animation-delay:var(--row-delay, 0ms);
-  }
-  @keyframes rowIn{from{opacity:0; transform:translateY(6px);}to{opacity:1; transform:translateY(0);}}
-  .row-item.past{opacity:0.42;}
-  .row-item.live{background:rgba(225,6,0,0.12); border-color:rgba(225,6,0,0.4);}
-  .row-item.next{background:rgba(255,212,0,0.07); border-color:rgba(255,212,0,0.35);}
-  .row-item .t{
-    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); width:58px; flex-shrink:0;
-    line-height:1.25;
-  }
-  .row-item .stripe-bar{width:4px; align-self:stretch; border-radius:3px; flex-shrink:0;}
-  .row-item.type-L .stripe-bar{background:var(--lecture);}
-  .row-item.type-T .stripe-bar{background:var(--tutorial);}
-  .row-item.type-P .stripe-bar{background:var(--practical);}
-  .row-item.type-B .stripe-bar{background:var(--break-c);}
-  .row-item .body{flex:1; min-width:0;}
-  .row-item .subj{font-weight:700; font-size:14.5px; color:#fff;}
-  .row-item .venue{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); margin-top:2px;}
-  .row-item .tag{flex-shrink:0;}
+    .brand .txt {
+      line-height: 1;
+    }
 
-  .empty-day{
-    padding:34px 16px; text-align:center; color:var(--grigio);
-    font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.6;
-  }
-  .empty-day b{color:var(--giallo); display:block; font-family:'Orbitron',sans-serif; font-size:16px; margin-bottom:6px;}
+    .brand .txt b {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      display: block;
+      color: var(--white);
+    }
 
-  .legend-note{
-    margin-top:16px; padding:0 4px;
-    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grigio);
-    display:flex; gap:14px; flex-wrap:wrap;
-  }
-  .legend-note span{display:inline-flex; align-items:center; gap:5px;}
-  .legend-note i{width:9px;height:9px;border-radius:2px; display:inline-block;}
+    .brand .txt span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--grigio);
+      letter-spacing: 1.5px;
+    }
 
-  /* ===== Full timetable overlay ===== */
-  .overlay{
-    position:fixed; inset:0; z-index:100;
-    background:rgba(4,5,6,0.6); backdrop-filter:blur(3px);
-    display:flex; align-items:flex-end; justify-content:center;
-    opacity:0; pointer-events:none; transition:opacity .25s ease;
-  }
-  .overlay.show{opacity:1; pointer-events:auto;}
-  .sheet{
-    width:100%; max-width:960px; max-height:92vh;
-    background:var(--carbon-1); border:1px solid var(--line);
-    border-radius:18px 18px 0 0;
-    display:flex; flex-direction:column;
-    transform:translateY(24px); transition:transform .3s cubic-bezier(.2,.8,.2,1);
-    box-shadow:0 -20px 60px -20px rgba(0,0,0,0.7);
-  }
-  .overlay.show .sheet{transform:translateY(0);}
-  .sheet-head{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:16px 18px; border-bottom:1px solid var(--line);
-  }
-  .sheet-head h3{
-    font-family:'Orbitron',sans-serif; font-weight:800; font-size:15px; margin:0; letter-spacing:0.5px;
-  }
-  .sheet-head h3 small{display:block; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:10px; color:var(--grigio); letter-spacing:1.5px; margin-top:3px;}
-  .close-btn{
-    width:34px;height:34px; border-radius:9px; background:var(--carbon-3); border:1px solid var(--line);
-    color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
-  }
-  .close-btn{transition:transform .15s ease, border-color .15s ease;}
-  .close-btn:hover{border-color:var(--rosso); transform:rotate(90deg);}
-  .sheet-body{overflow:auto; padding:14px 14px 22px;}
+    .full-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--carbon-2);
+      border: 1px solid var(--line);
+      color: var(--white);
+      font-family: 'Titillium Web';
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      white-space: nowrap;
+    }
 
-  table.grid{border-collapse:separate; border-spacing:5px; width:100%; min-width:680px;}
-  table.grid th{
-    font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
-    color:var(--white); padding:8px 4px; text-align:center;
-    background:linear-gradient(160deg,var(--rosso),var(--rosso-dk));
-    border-radius:8px;
-  }
-  table.grid th.timecol{background:var(--carbon-3); color:var(--grigio);}
-  table.grid td{
-    vertical-align:top; padding:0; width:120px;
-  }
-  table.grid td.timecell{
-    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio);
-    text-align:center; padding-top:10px; width:56px; white-space:nowrap;
-  }
-  .cell{
-    min-height:64px; border-radius:9px; padding:8px 9px;
-    background:var(--carbon-2); border:1px solid var(--line);
-    display:flex; flex-direction:column; gap:5px; justify-content:center;
-    height:100%;
-    animation:cellIn .32s cubic-bezier(.2,.8,.2,1) backwards;
-    animation-delay:var(--cell-delay, 0ms);
-  }
-  @keyframes cellIn{from{opacity:0; transform:scale(.96);}to{opacity:1; transform:scale(1);}}
-  .cell.empty{background:repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 6px, transparent 6px 12px); border-style:dashed; border-color:var(--line);}
-  .cell.L{background:rgba(225,6,0,0.14); border-color:rgba(225,6,0,0.4);}
-  .cell.T{background:rgba(255,212,0,0.12); border-color:rgba(255,212,0,0.4);}
-  .cell.P{background:rgba(168,85,247,0.18); border-color:rgba(168,85,247,0.45);}
-  .cell.BR{background:var(--carbon-3); border-color:var(--line); align-items:center;}
-  .cell .top-row{display:flex; align-items:center; justify-content:space-between; gap:6px;}
-  .cell .subj{font-weight:700; font-size:13px; color:#fff; line-height:1.15;}
-  .cell .venue{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grigio);}
-  .cell .brk{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio); letter-spacing:1px; text-transform:uppercase;}
+    .full-btn:hover {
+      border-color: var(--rosso);
+      background: var(--carbon-3);
+    }
 
-  .legend-full{
-    display:flex; gap:16px; flex-wrap:wrap; padding:2px 6px 10px;
-    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grigio);
-  }
-  .legend-full span{display:inline-flex; align-items:center; gap:6px;}
-  .legend-full i{width:11px;height:11px;border-radius:3px;}
+    .full-btn:active {
+      transform: scale(0.96);
+    }
 
-  .subj-key{
-    margin-top:10px; padding:12px 14px; background:var(--carbon-2); border:1px solid var(--line); border-radius:12px;
-  }
-  .subj-key h4{margin:0 0 8px; font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:1.5px; color:var(--grigio); text-transform:uppercase;}
-  .subj-key .row{display:flex; gap:10px; padding:4px 0; font-size:12px; border-bottom:1px dashed var(--line);}
-  .subj-key .row:last-child{border-bottom:none;}
-  .subj-key .row b{color:var(--giallo); width:64px; flex-shrink:0; font-family:'JetBrains Mono',monospace;}
-  .subj-key .row span{color:var(--off);}
+    .full-btn .chk {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      background-image: linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%),
+        linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%);
+      background-size: 7px 7px;
+      background-position: 0 0, 3.5px 3.5px;
+      background-color: #fff;
+      opacity: .9;
+    }
 
-  @media (max-width:520px){
-    table.grid td{width:100px;}
-    .datebar .day{font-size:22px;}
-    .brand .txt b{font-size:13px;}
-  }
+    /* ===== Page container ===== */
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 4px 18px 28px;
+    }
 
-  @media (prefers-reduced-motion: reduce){
-    .row-item, .cell, .seg, .hero.pop{animation:none !important;}
-    .hero.live .dot{animation:none !important;}
-    .chip, .badge, .close-btn, .now-line, .now-car{transition:none !important;}
-  }
-</style>
+    .datebar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 6px 2px 14px;
+    }
+
+    .datebar .day {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 26px;
+      color: var(--white);
+      letter-spacing: 0.5px;
+    }
+
+    .datebar .sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--grigio);
+    }
+
+    .clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--giallo);
+      letter-spacing: 1px;
+    }
+
+    /* ===== Track progress strip (signature element) ===== */
+    .track {
+      position: relative;
+      height: 56px;
+      margin: 6px 2px 22px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--carbon-1);
+      border: 1px solid var(--line);
+    }
+
+    .track .asphalt {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 26px, rgba(255, 255, 255, 0.05) 26px 28px);
+    }
+
+    .track .centerline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(90deg, var(--giallo) 0 10px, transparent 10px 20px);
+      opacity: 0.55;
+    }
+
+    .track .seg {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      animation: segIn .4s ease backwards;
+    }
+
+    @keyframes segIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .track .seg.lecture {
+      background: rgba(225, 6, 0, 0.35);
+      border-color: rgba(225, 6, 0, 0.6);
+    }
+
+    .track .seg.tutorial {
+      background: rgba(255, 212, 0, 0.30);
+      border-color: rgba(255, 212, 0, 0.55);
+    }
+
+    .track .seg.practical {
+      background: rgba(168, 85, 247, 0.35);
+      border-color: rgba(168, 85, 247, 0.6);
+    }
+
+    .track .now-car {
+      position: absolute;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      filter: drop-shadow(0 0 6px rgba(225, 6, 0, 0.9));
+      transition: left 1s linear;
+      z-index: 5;
+    }
+
+    .track .now-line {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      width: 2px;
+      background: var(--giallo);
+      box-shadow: 0 0 8px var(--giallo);
+      transition: left 1s linear;
+      z-index: 4;
+    }
+
+    .track .marks {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .track .marks span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      color: var(--grigio);
+    }
+
+    /* ===== Hero / current class card ===== */
+    .hero {
+      position: relative;
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      background: linear-gradient(160deg, var(--carbon-2), var(--carbon-1));
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .hero.live {
+      border-color: rgba(225, 6, 0, 0.55);
+      box-shadow: 0 0 0 1px rgba(225, 6, 0, 0.15), 0 12px 30px -14px rgba(225, 6, 0, 0.5);
+    }
+
+    .hero .stripe {
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 140px;
+      height: 140px;
+      background: conic-gradient(from 220deg, var(--rosso), transparent 40%);
+      opacity: 0.25;
+      filter: blur(2px);
+    }
+
+    .hero .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--grigio);
+      margin-bottom: 10px;
+    }
+
+    .hero.live .eyebrow {
+      color: var(--rosso);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .hero.live .dot {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgba(225, 6, 0, 0.6);
+      }
+
+      50% {
+        opacity: 0.6;
+        box-shadow: 0 0 0 6px rgba(225, 6, 0, 0);
+      }
+    }
+
+    .hero h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 21px;
+      margin: 0 0 6px;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+
+    .hero .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .hero.pop {
+      animation: heroIn .38s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    @keyframes heroIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      letter-spacing: 0.5px;
+      background: var(--carbon-3);
+      color: var(--off);
+      border: 1px solid var(--line);
+      transition: transform .15s ease, border-color .15s ease;
+    }
+
+    .chip.venue::before {
+      content: "📍 ";
+    }
+
+    .chip.time::before {
+      content: "⏱ ";
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      letter-spacing: 1px;
+      color: #0b0b0d;
+      transition: transform .15s ease;
+    }
+
+    @media (hover:hover) {
+      .chip:hover {
+        transform: scale(1.04);
+        border-color: var(--rosso);
+      }
+
+      .badge:hover {
+        transform: scale(1.08);
+      }
+    }
+
+    .badge.L {
+      background: var(--lecture);
+      color: #fff;
+    }
+
+    .badge.T {
+      background: var(--tutorial);
+      color: #171400;
+    }
+
+    .badge.P {
+      background: var(--practical);
+      color: #fff;
+    }
+
+    .badge.B {
+      background: var(--break-c);
+      color: var(--off);
+    }
+
+    /* ===== Today list (compact, scrolls internally) ===== */
+    .list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2px 4px 8px;
+    }
+
+    .list-head h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--grigio);
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .list-head .cnt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--grigio);
+      transition: color .2s ease;
+    }
+
+    .list-head .cnt.flash {
+      color: var(--giallo);
+    }
+
+    .today-scroll {
+      max-height: 44vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--carbon-1);
+      padding: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rosso) transparent;
+    }
+
+    .today-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .today-scroll::-webkit-scrollbar-thumb {
+      background: var(--rosso-dk);
+      border-radius: 3px;
+    }
+
+    .row-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 10px;
+      border-radius: 10px;
+      margin: 3px 0;
+      border: 1px solid transparent;
+      transition: background .15s ease;
+      animation: rowIn .3s cubic-bezier(.2, .8, .2, 1) backwards;
+      animation-delay: var(--row-delay, 0ms);
+    }
+
+    @keyframes rowIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .row-item.past {
+      opacity: 0.42;
+    }
+
+    .row-item.live {
+      background: rgba(225, 6, 0, 0.12);
+      border-color: rgba(225, 6, 0, 0.4);
+    }
+
+    .row-item.next {
+      background: rgba(255, 212, 0, 0.07);
+      border-color: rgba(255, 212, 0, 0.35);
+    }
+
+    .row-item .t {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--grigio);
+      width: 58px;
+      flex-shrink: 0;
+      line-height: 1.25;
+    }
+
+    .row-item .stripe-bar {
+      width: 4px;
+      align-self: stretch;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .row-item.type-L .stripe-bar {
+      background: var(--lecture);
+    }
+
+    .row-item.type-T .stripe-bar {
+      background: var(--tutorial);
+    }
+
+    .row-item.type-P .stripe-bar {
+      background: var(--practical);
+    }
+
+    .row-item.type-B .stripe-bar {
+      background: var(--break-c);
+    }
+
+    .row-item .body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-item .subj {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #fff;
+    }
+
+    .row-item .venue {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--grigio);
+      margin-top: 2px;
+    }
+
+    .row-item .tag {
+      flex-shrink: 0;
+    }
+
+    .empty-day {
+      padding: 34px 16px;
+      text-align: center;
+      color: var(--grigio);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .empty-day b {
+      color: var(--giallo);
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .legend-note {
+      margin-top: 16px;
+      padding: 0 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--grigio);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-note span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-note i {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* ===== Full timetable overlay ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 5, 6, 0.6);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      background: var(--carbon-1);
+      border: 1px solid var(--line);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(24px);
+      transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+      box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.7);
+    }
+
+    .overlay.show .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sheet-head h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .sheet-head h3 small {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      font-size: 10px;
+      color: var(--grigio);
+      letter-spacing: 1.5px;
+      margin-top: 3px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--carbon-3);
+      border: 1px solid var(--line);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn {
+      transition: transform .15s ease, border-color .15s ease;
+    }
+
+    .close-btn:hover {
+      border-color: var(--rosso);
+      transform: rotate(90deg);
+    }
+
+    .sheet-body {
+      overflow: auto;
+      padding: 14px 14px 22px;
+    }
+
+    table.grid {
+      border-collapse: separate;
+      border-spacing: 5px;
+      width: 100%;
+      min-width: 680px;
+    }
+
+    table.grid th {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--white);
+      padding: 8px 4px;
+      text-align: center;
+      background: linear-gradient(160deg, var(--rosso), var(--rosso-dk));
+      border-radius: 8px;
+    }
+
+    table.grid th.timecol {
+      background: var(--carbon-3);
+      color: var(--grigio);
+    }
+
+    table.grid td {
+      vertical-align: top;
+      padding: 0;
+      width: 120px;
+    }
+
+    table.grid td.timecell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--grigio);
+      text-align: center;
+      padding-top: 10px;
+      width: 56px;
+      white-space: nowrap;
+    }
+
+    .cell {
+      min-height: 64px;
+      border-radius: 9px;
+      padding: 8px 9px;
+      background: var(--carbon-2);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      justify-content: center;
+      height: 100%;
+      animation: cellIn .32s cubic-bezier(.2, .8, .2, 1) backwards;
+      animation-delay: var(--cell-delay, 0ms);
+    }
+
+    @keyframes cellIn {
+      from {
+        opacity: 0;
+        transform: scale(.96);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .cell.empty {
+      background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0 6px, transparent 6px 12px);
+      border-style: dashed;
+      border-color: var(--line);
+    }
+
+    .cell.L {
+      background: rgba(225, 6, 0, 0.14);
+      border-color: rgba(225, 6, 0, 0.4);
+    }
+
+    .cell.T {
+      background: rgba(255, 212, 0, 0.12);
+      border-color: rgba(255, 212, 0, 0.4);
+    }
+
+    .cell.P {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .cell.BR {
+      background: var(--carbon-3);
+      border-color: var(--line);
+      align-items: center;
+    }
+
+    .cell .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cell .subj {
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    .cell .venue {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--grigio);
+    }
+
+    .cell .brk {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--grigio);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .legend-full {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 2px 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--grigio);
+    }
+
+    .legend-full span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-full i {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    .subj-key {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--carbon-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .subj-key h4 {
+      margin: 0 0 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--grigio);
+      text-transform: uppercase;
+    }
+
+    .subj-key .row {
+      display: flex;
+      gap: 10px;
+      padding: 4px 0;
+      font-size: 12px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .subj-key .row:last-child {
+      border-bottom: none;
+    }
+
+    .subj-key .row b {
+      color: var(--giallo);
+      width: 64px;
+      flex-shrink: 0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .subj-key .row span {
+      color: var(--off);
+    }
+
+    @media (max-width:520px) {
+      table.grid td {
+        width: 100px;
+      }
+
+      .datebar .day {
+        font-size: 22px;
+      }
+
+      .brand .txt b {
+        font-size: 13px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .row-item,
+      .cell,
+      .seg,
+      .hero.pop {
+        animation: none !important;
+      }
+
+      .hero.live .dot {
+        animation: none !important;
+      }
+
+      .chip,
+      .badge,
+      .close-btn,
+      .now-line,
+      .now-car {
+        transition: none !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
   <div class="topbar">
@@ -439,210 +1040,244 @@
     </div>
   </div>
 
-<script>
-/* ============ DATA ============ */
-// Times as 24h decimal hours for easy math (8 => 8:00, 13 => 1:00 PM)
-const SLOTS = [
-  {s:8, e:9,  label:"8-9 AM"},
-  {s:9, e:10, label:"9-10 AM"},
-  {s:10,e:11, label:"10-11 AM"},
-  {s:11,e:12, label:"11-12 PM"},
-  {s:12,e:13, label:"12-1 PM"},
-  {s:13,e:14, label:"1-2 PM"},
-  {s:14,e:15, label:"2-3 PM"},
-  {s:15,e:16, label:"3-4 PM"},
-  {s:16,e:17, label:"4-5 PM"},
-];
+  <script>
+    /* ============ DATA ============ */
+    // Times as 24h decimal hours for easy math (8 => 8:00, 13 => 1:00 PM)
+    const SLOTS = [
+      { s: 8, e: 9, label: "8-9 AM" },
+      { s: 9, e: 10, label: "9-10 AM" },
+      { s: 10, e: 11, label: "10-11 AM" },
+      { s: 11, e: 12, label: "11-12 PM" },
+      { s: 12, e: 13, label: "12-1 PM" },
+      { s: 13, e: 14, label: "1-2 PM" },
+      { s: 14, e: 15, label: "2-3 PM" },
+      { s: 15, e: 16, label: "3-4 PM" },
+    ];
 
-const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; // JS getDay() order
-const DAY_LABELS = { Mon:"Monday", Tue:"Tuesday", Wed:"Wednesday", Thu:"Thursday", Fri:"Friday", Sat:"Saturday" };
-const WEEK_ORDER = ["Mon","Tue","Wed","Thu","Fri","Sat"];
+    const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; // JS getDay() order
+    const DAY_LABELS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
+    const WEEK_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-// Subject legend
-const SUBJECTS = {
-  DSA:  {full:"Data Structures & Algorithms", code:"CI518"},
-  HSS:  {full:"Indian Constitution", code:"HS311"},
-  EMFT: {full:"EMFT", code:"EC321"},
-  MLSP: {full:"ML for Signal Processing", code:""},
-  DHD:  {full:"Digital Hardware Design", code:""},
-  DM:   {full:"Discrete Mathematics", code:""},
-};
+    // Subject legend
+    let SUBJECTS = {
+      DSA: { full: "Data Structures & Algorithms", code: "CI518" },
+      HSS: { full: "Indian Constitution", code: "HS311" },
+      EMFT: { full: "EMFT", code: "EC321" },
+      MLSP: { full: "ML for Signal Processing", code: "" },
+      DHD: { full: "Digital Hardware Design", code: "" },
+      DM: { full: "Discrete Mathematics", code: "" },
+    };
 
-// type: L / T / P ; kind: 'class' or 'break'
-function C(start,end,type,subj,venue){ return {start,end,type,kind:'class',subj,venue}; }
-function BR(start,end,label){ return {start,end,type:'B',kind:'break',label}; }
+    // type: L / T / P ; kind: 'class' or 'break'
+    function C(start, end, type, subj, venue) { return { start, end, type, kind: 'class', subj, venue }; }
+    function BR(start, end, label) { return { start, end, type: 'B', kind: 'break', label }; }
 
-const SCHEDULE = {
-  Mon:[
-    C(11,12,'T','DSA','TR305 | TKT'),
-    BR(12,13,"Pitstop"),
-    C(13,14,'L','HSS','G5 | YN'),
-    C(15,16,'L','DSA','G2 | AJP'),
-  ],
-  Tue:[
-    C(8,9,'L','DM','CR401 | NF2'),
-    C(9,10,'L','MLSP','CR325 | MNA'),
-    C(10,11,'L','EMFT','G8 | RB'),
-    BR(12,13,"Pitstop"),
-    C(15,16,'L','HSS','CS4 | YN'),
-  ],
-  Wed:[
-    C(9,10,'L','DHD','FF4 | MN'),
-    BR(12,13,"Pitstop"),
-    C(13,14,'L','DSA','G2 | AJP'),
-  ],
-  Thu:[
-    C(8,9,'L','DHD','CR301 | MN'),
-    C(9,10,'L','DM','CR425 | NF2'),
-    C(11,12,'L','HSS','CS4 | YN'),
-    BR(12,13,"Pitstop"),
-    C(14,15,'P','EMFT','ACL, BPL'),
-    C(15,16,'P','EMFT','VNS, RGS'),
-  ],
-  Fri:[
-    C(8,9,'L','DM','CR425 | NF2'),
-    C(9,10,'L','MLSP','CR325 | MNA'),
-    C(10,11,'L','DSA','LT3 | AJP'),
-    C(11,12,'L','EMFT','G5 | RB'),
-    BR(12,13,"Pitstop"),
-    C(14,15,'P','DSA','CL18'),
-    C(15,16,'P','DSA','SRG, TRN'),
-  ],
-  Sat:[
-    C(8,9,'L','MLSP','G5 | MNA'),
-    C(9,10,'L','DHD','G2 | MN'),
-    C(10,11,'L','EMFT','G9 | RB'),
-    C(11,12,'T','EMFT','TS12 | RB'),
-    BR(12,13,"Pitstop"),
-  ],
-};
+    let SCHEDULE = {
+      Mon: [
+        C(11, 12, 'T', 'DSA', 'TR305 | TKT'),
+        BR(12, 13, "Pitstop"),
+        C(13, 14, 'L', 'HSS', 'G5 | YN'),
+        C(15, 16, 'L', 'DSA', 'G2 | AJP'),
+      ],
+      Tue: [
+        C(8, 9, 'L', 'DM', 'CR401 | NF2'),
+        C(9, 10, 'L', 'MLSP', 'CR325 | MNA'),
+        C(10, 11, 'L', 'EMFT', 'G8 | RB'),
+        BR(12, 13, "Pitstop"),
+        C(15, 16, 'L', 'HSS', 'CS4 | YN'),
+      ],
+      Wed: [
+        C(9, 10, 'L', 'DHD', 'FF4 | MN'),
+        BR(12, 13, "Pitstop"),
+        C(13, 14, 'L', 'DSA', 'G2 | AJP'),
+      ],
+      Thu: [
+        C(8, 9, 'L', 'DHD', 'CR301 | MN'),
+        C(9, 10, 'L', 'DM', 'CR425 | NF2'),
+        C(11, 12, 'L', 'HSS', 'CS4 | YN'),
+        BR(12, 13, "Pitstop"),
+        C(14, 15, 'P', 'EMFT', 'ACL, BPL'),
+        C(15, 16, 'P', 'EMFT', 'VNS, RGS'),
+      ],
+      Fri: [
+        C(8, 9, 'L', 'DM', 'CR425 | NF2'),
+        C(9, 10, 'L', 'MLSP', 'CR325 | MNA'),
+        C(10, 11, 'L', 'DSA', 'LT3 | AJP'),
+        C(11, 12, 'L', 'EMFT', 'G5 | RB'),
+        BR(12, 13, "Pitstop"),
+        C(14, 15, 'P', 'DSA', 'CL18'),
+        C(15, 16, 'P', 'DSA', 'SRG, TRN'),
+      ],
+      Sat: [
+        C(8, 9, 'L', 'MLSP', 'G5 | MNA'),
+        C(9, 10, 'L', 'DHD', 'G2 | MN'),
+        C(10, 11, 'L', 'EMFT', 'G9 | RB'),
+        C(11, 12, 'T', 'EMFT', 'TS12 | RB'),
+        BR(12, 13, "Pitstop"),
+      ],
+    };
 
-/* ============ HELPERS ============ */
-function fmtHour(h){
-  const hh = Math.floor(h);
-  const mm = Math.round((h-hh)*60);
-  const ampm = hh>=12 ? 'PM':'AM';
-  let disp = hh%12; if(disp===0) disp=12;
-  return disp+":"+String(mm).padStart(2,'0')+" "+ampm;
-}
-function nowDecimal(d){ return d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600; }
+    /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v1';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v1';
 
-/* ============ RENDER: header/date/clock ============ */
-function renderHeader(now){
-  const dayShort = WEEK_ORDER.includes(DAYS[now.getDay()]) ? DAYS[now.getDay()] : null;
-  document.getElementById('dayName').textContent = dayShort ? DAY_LABELS[dayShort] : "Sunday";
-  document.getElementById('dateStr').textContent = now.toLocaleDateString(undefined,{month:'short', day:'numeric', year:'numeric'});
-  let h = now.getHours()%12; if(h===0) h=12;
-  const m = String(now.getMinutes()).padStart(2,'0');
-  const ap = now.getHours()>=12 ? 'PM':'AM';
-  document.getElementById('clockNow').textContent = h+":"+m+" "+ap;
-  return dayShort;
-}
+    try {
+      if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
+        localStorage.setItem(STORAGE_KEY_SCHEDULE, JSON.stringify(SCHEDULE));
+      } else {
+        const savedSchedule = JSON.parse(localStorage.getItem(STORAGE_KEY_SCHEDULE));
+        if (savedSchedule && typeof savedSchedule === 'object') {
+          SCHEDULE = savedSchedule;
+        }
+      }
 
-/* ============ RENDER: track strip ============ */
-function renderTrack(dayItems, now){
-  const track = document.getElementById('track');
-  // clear old segs
-  track.querySelectorAll('.seg').forEach(el=>el.remove());
-  const dayStart=8, dayEnd=17, span=dayEnd-dayStart;
-  (dayItems||[]).forEach(item=>{
-    if(item.kind!=='class') return;
-    const left = ((item.start-dayStart)/span)*100;
-    const width = ((item.end-item.start)/span)*100;
-    const seg = document.createElement('div');
-    seg.className = 'seg ' + (item.type==='L'?'lecture':item.type==='T'?'tutorial':'practical');
-    seg.style.left = left+"%";
-    seg.style.width = width+"%";
-    track.appendChild(seg);
-  });
-  const nowH = nowDecimal(now);
-  let pct = ((nowH-dayStart)/span)*100;
-  pct = Math.max(0, Math.min(100, pct));
-  document.getElementById('nowLine').style.left = pct+"%";
-  document.getElementById('nowCar').style.left = pct+"%";
-}
+      if (!localStorage.getItem(STORAGE_KEY_SUBJECTS)) {
+        localStorage.setItem(STORAGE_KEY_SUBJECTS, JSON.stringify(SUBJECTS));
+      } else {
+        const savedSubjects = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBJECTS));
+        if (savedSubjects && typeof savedSubjects === 'object') {
+          SUBJECTS = savedSubjects;
+        }
+      }
+    } catch (e) {
+      console.warn('localStorage access failed or offline restricted:', e);
+    }
 
-/* ============ RENDER: hero + list ============ */
-function renderTodayPanel(dayShort, now){
-  const items = (SCHEDULE[dayShort]||[]).slice().sort((a,b)=>a.start-b.start);
-  const nowH = nowDecimal(now);
+    // Register Service Worker for 100% offline PWA capability
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then((reg) => console.log('[PWA] Service Worker registered for offline access:', reg.scope))
+          .catch((err) => console.warn('[PWA] Service Worker registration failed:', err));
+      });
+    }
 
-  const heroCard = document.getElementById('heroCard');
-  const heroLabel = document.getElementById('heroLabel');
-  const heroTitle = document.getElementById('heroTitle');
-  const heroMeta = document.getElementById('heroMeta');
-  const prevHeroTitle = heroTitle.textContent;
+    /* ============ HELPERS ============ */
+    function fmtHour(h) {
+      const hh = Math.floor(h);
+      const mm = Math.round((h - hh) * 60);
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      let disp = hh % 12; if (disp === 0) disp = 12;
+      return disp + ":" + String(mm).padStart(2, '0') + " " + ampm;
+    }
+    function nowDecimal(d) { return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
 
-  let current=null, next=null;
-  for(const it of items){
-    if(nowH>=it.start && nowH<it.end){ current=it; break; }
-  }
-  if(!current){
-    for(const it of items){ if(it.start>nowH){ next=it; break; } }
-  }
+    /* ============ RENDER: header/date/clock ============ */
+    function renderHeader(now) {
+      const dayShort = WEEK_ORDER.includes(DAYS[now.getDay()]) ? DAYS[now.getDay()] : null;
+      document.getElementById('dayName').textContent = dayShort ? DAY_LABELS[dayShort] : "Sunday";
+      document.getElementById('dateStr').textContent = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      let h = now.getHours() % 12; if (h === 0) h = 12;
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const ap = now.getHours() >= 12 ? 'PM' : 'AM';
+      document.getElementById('clockNow').textContent = h + ":" + m + " " + ap;
+      return dayShort;
+    }
 
-  heroMeta.innerHTML='';
-  if(current && current.kind==='class'){
-    heroCard.classList.add('live');
-    heroLabel.textContent = 'LIVE NOW';
-    heroTitle.textContent = SUBJECTS[current.subj].full;
-    heroMeta.innerHTML = `
-      <span class="badge ${current.type}">${current.type==='L'?'LECTURE':current.type==='T'?'TUTORIAL':'PRACTICAL'}</span>
+    /* ============ RENDER: track strip ============ */
+    function renderTrack(dayItems, now) {
+      const track = document.getElementById('track');
+      // clear old segs
+      track.querySelectorAll('.seg').forEach(el => el.remove());
+      const dayStart = 8, dayEnd = 16, span = dayEnd - dayStart;
+      (dayItems || []).forEach(item => {
+        if (item.kind !== 'class') return;
+        const left = ((item.start - dayStart) / span) * 100;
+        const width = ((item.end - item.start) / span) * 100;
+        const seg = document.createElement('div');
+        seg.className = 'seg ' + (item.type === 'L' ? 'lecture' : item.type === 'T' ? 'tutorial' : 'practical');
+        seg.style.left = left + "%";
+        seg.style.width = width + "%";
+        track.appendChild(seg);
+      });
+      const nowH = nowDecimal(now);
+      let pct = ((nowH - dayStart) / span) * 100;
+      pct = Math.max(0, Math.min(100, pct));
+      document.getElementById('nowLine').style.left = pct + "%";
+      document.getElementById('nowCar').style.left = pct + "%";
+    }
+
+    /* ============ RENDER: hero + list ============ */
+    function renderTodayPanel(dayShort, now) {
+      const items = (SCHEDULE[dayShort] || []).slice().sort((a, b) => a.start - b.start);
+      const nowH = nowDecimal(now);
+
+      const heroCard = document.getElementById('heroCard');
+      const heroLabel = document.getElementById('heroLabel');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroMeta = document.getElementById('heroMeta');
+      const prevHeroTitle = heroTitle.textContent;
+
+      let current = null, next = null;
+      for (const it of items) {
+        if (nowH >= it.start && nowH < it.end) { current = it; break; }
+      }
+      if (!current) {
+        for (const it of items) { if (it.start > nowH) { next = it; break; } }
+      }
+
+      heroMeta.innerHTML = '';
+      if (current && current.kind === 'class') {
+        heroCard.classList.add('live');
+        heroLabel.textContent = 'LIVE NOW';
+        heroTitle.textContent = SUBJECTS[current.subj].full;
+        heroMeta.innerHTML = `
+      <span class="badge ${current.type}">${current.type === 'L' ? 'LECTURE' : current.type === 'T' ? 'TUTORIAL' : 'PRACTICAL'}</span>
       <span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>
       <span class="chip venue">${current.venue}</span>`;
-  } else if(current && current.kind==='break'){
-    heroCard.classList.remove('live');
-    heroLabel.textContent = current.label==='Pitstop' ? 'PIT STOP' : 'BLOCKED SLOT';
-    heroTitle.textContent = current.label==='Pitstop' ? 'Pitstop — refuel & reset' : 'Reserved / no class';
-    heroMeta.innerHTML = `<span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>`;
-  } else if(next){
-    heroCard.classList.remove('live');
-    heroLabel.textContent = 'UP NEXT';
-    if(next.kind==='class'){
-      heroTitle.textContent = SUBJECTS[next.subj].full;
-      heroMeta.innerHTML = `
-        <span class="badge ${next.type}">${next.type==='L'?'LECTURE':next.type==='T'?'TUTORIAL':'PRACTICAL'}</span>
+      } else if (current && current.kind === 'break') {
+        heroCard.classList.remove('live');
+        heroLabel.textContent = current.label === 'Pitstop' ? 'PIT STOP' : 'BLOCKED SLOT';
+        heroTitle.textContent = current.label === 'Pitstop' ? 'Pitstop — refuel & reset' : 'Reserved / no class';
+        heroMeta.innerHTML = `<span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>`;
+      } else if (next) {
+        heroCard.classList.remove('live');
+        heroLabel.textContent = 'UP NEXT';
+        if (next.kind === 'class') {
+          heroTitle.textContent = SUBJECTS[next.subj].full;
+          heroMeta.innerHTML = `
+        <span class="badge ${next.type}">${next.type === 'L' ? 'LECTURE' : next.type === 'T' ? 'TUTORIAL' : 'PRACTICAL'}</span>
         <span class="chip time">Starts ${fmtHour(next.start)}</span>
         <span class="chip venue">${next.venue}</span>`;
-    } else {
-      heroTitle.textContent = next.label;
-      heroMeta.innerHTML = `<span class="chip time">Starts ${fmtHour(next.start)}</span>`;
-    }
-  } else {
-    heroCard.classList.remove('live');
-    heroLabel.textContent = 'STANDBY';
-    heroTitle.textContent = items.length ? 'Day complete — no more sessions' : 'No classes scheduled today';
-  }
+        } else {
+          heroTitle.textContent = next.label;
+          heroMeta.innerHTML = `<span class="chip time">Starts ${fmtHour(next.start)}</span>`;
+        }
+      } else {
+        heroCard.classList.remove('live');
+        heroLabel.textContent = 'STANDBY';
+        heroTitle.textContent = items.length ? 'Day complete — no more sessions' : 'No classes scheduled today';
+      }
 
-  if(heroTitle.textContent !== prevHeroTitle){
-    heroCard.classList.remove('pop');
-    void heroCard.offsetWidth; // restart animation
-    heroCard.classList.add('pop');
-  }
+      if (heroTitle.textContent !== prevHeroTitle) {
+        heroCard.classList.remove('pop');
+        void heroCard.offsetWidth; // restart animation
+        heroCard.classList.add('pop');
+      }
 
-  // list
-  const scroll = document.getElementById('todayScroll');
-  const dayCount = document.getElementById('dayCount');
-  const newCount = items.filter(i=>i.kind==='class').length + ' session(s)';
-  if(dayCount.textContent !== newCount){
-    dayCount.classList.remove('flash');
-    void dayCount.offsetWidth;
-    dayCount.textContent = newCount;
-    dayCount.classList.add('flash');
-    setTimeout(()=>dayCount.classList.remove('flash'), 900);
-  }
-  scroll.innerHTML='';
-  if(!items.length){
-    scroll.innerHTML = `<div class="empty-day"><b>PIT LANE CLOSED</b>No sessions scheduled for this day.<br>Enjoy the rest.</div>`;
-    return;
-  }
-  items.forEach((it, idx)=>{
-    const row = document.createElement('div');
-    const state = (nowH>=it.end) ? 'past' : (current===it ? 'live' : (next===it ? 'next':''));
-    row.className = `row-item type-${it.type} ${state}`;
-    row.style.setProperty('--row-delay', Math.min(idx*40, 320)+'ms');
-    if(it.kind==='class'){
-      row.innerHTML = `
+      // list
+      const scroll = document.getElementById('todayScroll');
+      const dayCount = document.getElementById('dayCount');
+      const newCount = items.filter(i => i.kind === 'class').length + ' session(s)';
+      if (dayCount.textContent !== newCount) {
+        dayCount.classList.remove('flash');
+        void dayCount.offsetWidth;
+        dayCount.textContent = newCount;
+        dayCount.classList.add('flash');
+        setTimeout(() => dayCount.classList.remove('flash'), 900);
+      }
+      scroll.innerHTML = '';
+      if (!items.length) {
+        scroll.innerHTML = `<div class="empty-day"><b>PIT LANE CLOSED</b>No sessions scheduled for this day.<br>Enjoy the rest.</div>`;
+        return;
+      }
+      items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        const state = (nowH >= it.end) ? 'past' : (current === it ? 'live' : (next === it ? 'next' : ''));
+        row.className = `row-item type-${it.type} ${state}`;
+        row.style.setProperty('--row-delay', Math.min(idx * 40, 320) + 'ms');
+        if (it.kind === 'class') {
+          row.innerHTML = `
         <div class="t">${fmtHour(it.start)}<br>${fmtHour(it.end)}</div>
         <div class="stripe-bar"></div>
         <div class="body">
@@ -653,92 +1288,93 @@ function renderTodayPanel(dayShort, now){
           <div class="badge ${it.type}">${it.type}</div>
           <div class="chip venue" style="margin-top:6px;">${it.venue}</div>
         </div>`;
-    } else {
-      row.innerHTML = `
+        } else {
+          row.innerHTML = `
         <div class="t">${fmtHour(it.start)}<br>${fmtHour(it.end)}</div>
         <div class="stripe-bar"></div>
         <div class="body"><div class="subj">${it.label}</div></div>
         <div class="tag"><div class="badge B">—</div></div>`;
+        }
+        scroll.appendChild(row);
+      });
+
+      // auto-scroll to current/next
+      requestAnimationFrame(() => {
+        const target = scroll.querySelector('.row-item.live') || scroll.querySelector('.row-item.next');
+        if (target) {
+          scroll.scrollTo({ top: target.offsetTop - 8, behavior: 'smooth' });
+        }
+      });
     }
-    scroll.appendChild(row);
-  });
 
-  // auto-scroll to current/next
-  requestAnimationFrame(()=>{
-    const target = scroll.querySelector('.row-item.live') || scroll.querySelector('.row-item.next');
-    if(target){
-      scroll.scrollTo({top: target.offsetTop - 8, behavior:'smooth'});
-    }
-  });
-}
+    /* ============ RENDER: full grid ============ */
+    function buildFullGrid() {
+      const table = document.getElementById('gridTable');
+      let html = '<thead><tr><th class="timecol">Time</th>';
+      WEEK_ORDER.forEach(d => html += `<th>${DAY_LABELS[d]}</th>`);
+      html += '</tr></thead><tbody>';
 
-/* ============ RENDER: full grid ============ */
-function buildFullGrid(){
-  const table = document.getElementById('gridTable');
-  let html = '<thead><tr><th class="timecol">Time</th>';
-  WEEK_ORDER.forEach(d=> html += `<th>${DAY_LABELS[d]}</th>`);
-  html += '</tr></thead><tbody>';
-
-  SLOTS.forEach(slot=>{
-    html += `<tr><td class="timecell">${slot.label}</td>`;
-    WEEK_ORDER.forEach(d=>{
-      const items = SCHEDULE[d]||[];
-      const match = items.find(it=> it.start===slot.s );
-      if(match && match.kind==='class'){
-        html += `<td><div class="cell ${match.type}">
+      SLOTS.forEach(slot => {
+        html += `<tr><td class="timecell">${slot.label}</td>`;
+        WEEK_ORDER.forEach(d => {
+          const items = SCHEDULE[d] || [];
+          const match = items.find(it => it.start === slot.s);
+          if (match && match.kind === 'class') {
+            html += `<td><div class="cell ${match.type}">
           <div class="top-row"><span class="badge ${match.type}">${match.type}</span></div>
           <div class="subj">${match.subj}</div>
           <div class="venue">${match.venue}</div>
         </div></td>`;
-      } else if(match && match.kind==='break'){
-        html += `<td><div class="cell BR"><div class="brk">${match.label}</div></div></td>`;
-      } else {
-        html += `<td><div class="cell empty"></div></td>`;
-      }
+          } else if (match && match.kind === 'break') {
+            html += `<td><div class="cell BR"><div class="brk">${match.label}</div></div></td>`;
+          } else {
+            html += `<td><div class="cell empty"></div></td>`;
+          }
+        });
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      table.innerHTML = html;
+
+      table.querySelectorAll('tbody tr').forEach((tr, rowIdx) => {
+        tr.querySelectorAll('.cell').forEach(cell => {
+          cell.style.setProperty('--cell-delay', Math.min(rowIdx * 30, 300) + 'ms');
+        });
+      });
+
+      const keyBody = document.getElementById('subjKeyBody');
+      keyBody.innerHTML = Object.entries(SUBJECTS).map(([abbr, info]) =>
+        `<div class="row"><b>${abbr}</b><span>${info.full} <span style="color:var(--grigio)">(${info.code})</span></span></div>`
+      ).join('');
+    }
+
+    /* ============ TICK ============ */
+    function tick() {
+      const now = new Date();
+      const dayShort = renderHeader(now);
+      const items = SCHEDULE[dayShort] || [];
+      renderTrack(items, now);
+      renderTodayPanel(dayShort, now);
+    }
+
+    tick();
+    setInterval(tick, 30000); // refresh every 30s
+
+    /* ============ Overlay open/close ============ */
+    const overlay = document.getElementById('overlay');
+    document.getElementById('openFull').addEventListener('click', () => {
+      buildFullGrid();
+      overlay.classList.add('show');
+      document.body.style.overflow = 'hidden';
     });
-    html += '</tr>';
-  });
-  html += '</tbody>';
-  table.innerHTML = html;
-
-  table.querySelectorAll('tbody tr').forEach((tr, rowIdx)=>{
-    tr.querySelectorAll('.cell').forEach(cell=>{
-      cell.style.setProperty('--cell-delay', Math.min(rowIdx*30, 300)+'ms');
-    });
-  });
-
-  const keyBody = document.getElementById('subjKeyBody');
-  keyBody.innerHTML = Object.entries(SUBJECTS).map(([abbr,info])=>
-    `<div class="row"><b>${abbr}</b><span>${info.full} <span style="color:var(--grigio)">(${info.code})</span></span></div>`
-  ).join('');
-}
-
-/* ============ TICK ============ */
-function tick(){
-  const now = new Date();
-  const dayShort = renderHeader(now);
-  const items = SCHEDULE[dayShort] || [];
-  renderTrack(items, now);
-  renderTodayPanel(dayShort, now);
-}
-
-tick();
-setInterval(tick, 30000); // refresh every 30s
-
-/* ============ Overlay open/close ============ */
-const overlay = document.getElementById('overlay');
-document.getElementById('openFull').addEventListener('click', ()=>{
-  buildFullGrid();
-  overlay.classList.add('show');
-  document.body.style.overflow='hidden';
-});
-document.getElementById('closeFull').addEventListener('click', closeOverlay);
-overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeOverlay(); });
-function closeOverlay(){
-  overlay.classList.remove('show');
-  document.body.style.overflow='';
-}
-document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeOverlay(); });
-</script>
+    document.getElementById('closeFull').addEventListener('click', closeOverlay);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(); });
+    function closeOverlay() {
+      overlay.classList.remove('show');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlay(); });
+  </script>
 </body>
+
 </html>
