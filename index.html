@@ -1065,6 +1065,7 @@
       HSS: { full: "Indian Constitution", code: "HS311" },
       EMFT: { full: "EMFT", code: "EC321" },
       MLSP: { full: "ML for Signal Processing", code: "" },
+      DHD: { full: "Digital Hardware Design", code: "" },
       DM: { full: "Discrete Mathematics", code: "" },
     };
 
@@ -1074,6 +1075,7 @@
 
     let SCHEDULE = {
       Mon: [
+        C(8, 9, 'L', 'DHD', 'G9 | MN'),
         C(11, 12, 'T', 'DSA', 'TR305 | TKT'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'HSS', 'G5 | YN'),
@@ -1087,6 +1089,7 @@
         C(15, 16, 'L', 'HSS', 'CS4 | YN'),
       ],
       Wed: [
+        C(9, 10, 'L', 'DHD', 'FF4 | MN'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'DSA', 'G2 | AJP'),
       ],
@@ -1108,6 +1111,7 @@
       ],
       Sat: [
         C(8, 9, 'L', 'MLSP', 'G5 | MNA'),
+        C(9, 10, 'L', 'DHD', 'G2 | MN'),
         C(10, 11, 'L', 'EMFT', 'G9 | RB'),
         C(11, 12, 'T', 'EMFT', 'TS12 | RB'),
         BR(12, 13, "Pitstop"),
@@ -1115,8 +1119,8 @@
     };
 
     /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v2';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v2';
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v4';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v4';
 
     try {
       if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {

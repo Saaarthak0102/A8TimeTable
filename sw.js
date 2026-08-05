@@ -1,4 +1,4 @@
-const CACHE_NAME = 'a8-timetable-shell-v2';
+const CACHE_NAME = 'a8-timetable-shell-v4';
 const FONT_CACHE_NAME = 'a8-timetable-fonts-v1';
 
 const APP_SHELL_FILES = [
