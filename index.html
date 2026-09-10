@@ -1094,7 +1094,7 @@
         C(13, 14, 'L', 'DSA', 'G2 | AJP'),
       ],
       Thu: [
-        C(9, 10, 'L', 'DM', 'CR425 | NF2'),
+        C(9, 10, 'L', 'DM', 'FF9 | NF2'),
         C(11, 12, 'L', 'HSS', 'CS4 | YN'),
         BR(12, 13, "Pitstop"),
         C(14, 15, 'P', 'EMFT', 'ACL, BPL'),
@@ -1119,8 +1119,8 @@
     };
 
     /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v4';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v4';
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v5';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v5';
 
     try {
       if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
