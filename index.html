@@ -974,7 +974,7 @@
   <div class="topbar">
     <div class="brand">
       <div class="mark">A8</div>
-      <div class="txt"><b>GRID // A8</b><span>ECE · SEM V · ODD 2026</span></div>
+      <div class="txt"><b>GRID // A8</b><span>ECE · SEM VI · EVEN 2027</span></div>
     </div>
     <button class="full-btn" id="openFull"><span class="chk"></span> Full Grid</button>
   </div>
@@ -993,7 +993,7 @@
       <div class="centerline"></div>
       <div class="now-line" id="nowLine" style="left:0%"></div>
       <div class="now-car" id="nowCar" style="left:0%">🏎️</div>
-      <div class="marks"><span>8AM</span><span>10AM</span><span>12PM</span><span>2PM</span><span>4PM</span></div>
+      <div class="marks"><span>8AM</span><span>11AM</span><span>2PM</span><span>5PM</span></div>
     </div>
 
     <div class="hero" id="heroCard">
@@ -1053,6 +1053,7 @@
       { s: 13, e: 14, label: "1-2 PM" },
       { s: 14, e: 15, label: "2-3 PM" },
       { s: 15, e: 16, label: "3-4 PM" },
+      { s: 16, e: 17, label: "4-5 PM" },
     ];
 
     const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; // JS getDay() order
@@ -1061,12 +1062,16 @@
 
     // Subject legend
     let SUBJECTS = {
-      DSA: { full: "Data Structures & Algorithms", code: "CI518" },
-      HSS: { full: "Indian Constitution", code: "HS311" },
-      EMFT: { full: "EMFT", code: "EC321" },
-      MLSP: { full: "ML for Signal Processing", code: "" },
-      DHD: { full: "Digital Hardware Design", code: "" },
-      DM: { full: "Discrete Mathematics", code: "" },
+      VLSI: { full: "Digital CMOS VLSI Design", code: "24B12EC313" },
+      IOT: { full: "Intro to IoT & Embedded Systems", code: "24B12EC314" },
+      AWT: { full: "Advance Wireless Technologies", code: "24B31EC313" },
+      HSS: { full: "Soft Skill for Employability", code: "24B15HS311" },
+      "IOT LAB": { full: "Embedded Systems / IoT Lab", code: "18B15EC313" },
+      "VLSI LAB": { full: "VLSI Design Lab-II", code: "18B15EC315" },
+      DLM: { full: "Deep Learning for Multimedia (DE-4)", code: "19B12EC416" },
+      SCE: { full: "Soft Computing in Electronics (DE-5)", code: "15B1NEC731" },
+      CS: { full: "Cyber Security (OE-1)", code: "23B12CS341" },
+      GENAI: { full: "Generative AI & LLM Engg (VAC)", code: "27B18CS312" },
     };
 
     // type: L / T / P ; kind: 'class' or 'break'
@@ -1075,52 +1080,51 @@
 
     let SCHEDULE = {
       Mon: [
-        C(8, 9, 'L', 'DHD', 'G9 | MN'),
-        C(11, 12, 'T', 'DSA', 'TR305 | TKT'),
+        C(10, 12, 'L', 'HSS', 'LT3 | KNP'),
         BR(12, 13, "Pitstop"),
-        C(13, 14, 'L', 'HSS', 'G5 | YN'),
-        C(15, 16, 'L', 'DSA', 'G2 | AJP'),
+        C(13, 14, 'L', 'VLSI', 'FF2 | APN'),
+        C(14, 15, 'L', 'AWT', 'FF2 | ABU'),
+        C(15, 17, 'P', 'IOT LAB', 'IOT Lab | RHA,RDR'),
       ],
       Tue: [
-        C(8, 9, 'L', 'DM', 'CR401 | NF2'),
-        C(9, 10, 'L', 'MLSP', 'CR325 | MNA'),
-        C(10, 11, 'L', 'EMFT', 'G8 | RB'),
+        C(8, 9, 'L', 'SCE', 'CS12 | VKH'),
+        C(9, 10, 'L', 'DLM', 'CR401 | JG'),
+        C(10, 11, 'L', 'VLSI', 'LT3 | APN'),
         BR(12, 13, "Pitstop"),
-        C(15, 16, 'L', 'HSS', 'CS4 | YN'),
+        C(13, 15, 'P', 'GENAI', 'CL06 | AMS,DPA'),
       ],
       Wed: [
-        C(9, 10, 'L', 'DHD', 'FF4 | MN'),
+        C(8, 9, 'L', 'CS', 'CS3 | MSI'),
+        C(9, 10, 'L', 'SCE', 'CS4 | VKH'),
         BR(12, 13, "Pitstop"),
-        C(13, 14, 'L', 'DSA', 'G2 | AJP'),
+        C(13, 14, 'L', 'IOT', 'FF2 | MJ'),
+        C(14, 15, 'L', 'AWT', 'FF2 | ABU'),
+        C(15, 16, 'L', 'VLSI', 'FF2 | APN'),
       ],
       Thu: [
-        C(9, 10, 'L', 'DM', 'FF9 | NF2'),
-        C(11, 12, 'L', 'HSS', 'CS4 | YN'),
+        C(8, 9, 'L', 'CS', 'G9 | MSI'),
+        C(9, 10, 'L', 'DLM', 'CR526 | JG'),
         BR(12, 13, "Pitstop"),
-        C(14, 15, 'P', 'EMFT', 'ACL, BPL'),
-        C(15, 16, 'P', 'EMFT', 'VNS, RGS'),
+        C(13, 14, 'L', 'AWT', 'G8 | ABU'),
+        C(14, 15, 'L', 'IOT', 'G8 | MJ'),
       ],
       Fri: [
-        C(8, 9, 'L', 'DM', 'CR425 | NF2'),
-        C(9, 10, 'L', 'MLSP', 'CR325 | MNA'),
-        C(10, 11, 'L', 'DSA', 'LT3 | AJP'),
-        C(11, 12, 'L', 'EMFT', 'G5 | RB'),
+        C(8, 10, 'L', 'HSS', 'G5 | DKL'),
+        C(11, 12, 'L', 'IOT', 'G8 | MJ'),
         BR(12, 13, "Pitstop"),
-        C(14, 15, 'P', 'DSA', 'CL18'),
-        C(15, 16, 'P', 'DSA', 'SRG, TRN'),
+        C(13, 15, 'P', 'VLSI LAB', 'VDA | BVI,GRA'),
       ],
       Sat: [
-        C(8, 9, 'L', 'MLSP', 'G5 | MNA'),
-        C(9, 10, 'L', 'DHD', 'G2 | MN'),
-        C(10, 11, 'L', 'EMFT', 'G9 | RB'),
-        C(11, 12, 'T', 'EMFT', 'TS12 | RB'),
-        BR(12, 13, "Pitstop"),
+        C(8, 9, 'L', 'DLM', 'FF8 | JG'),
+        C(9, 10, 'L', 'SCE', 'FF7 | VKH'),
+        C(11, 12, 'L', 'GENAI', 'G8 | KRR'),
+        C(12, 13, 'L', 'CS', 'G2 | MSI'),
       ],
     };
 
     /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v5';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v5';
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v6';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v6';
 
     try {
       if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
@@ -1180,7 +1184,7 @@
       const track = document.getElementById('track');
       // clear old segs
       track.querySelectorAll('.seg').forEach(el => el.remove());
-      const dayStart = 8, dayEnd = 16, span = dayEnd - dayStart;
+      const dayStart = 8, dayEnd = 17, span = dayEnd - dayStart;
       (dayItems || []).forEach(item => {
         if (item.kind !== 'class') return;
         const left = ((item.start - dayStart) / span) * 100;
@@ -1345,15 +1349,18 @@
         html += `<tr><td class="timecell">${slot.label}</td>`;
         WEEK_ORDER.forEach(d => {
           const items = SCHEDULE[d] || [];
+          const covering = items.find(it => slot.s > it.start && slot.s < it.end);
+          if (covering) return;
           const match = items.find(it => it.start === slot.s);
+          const rs = match && match.end - match.start > 1 ? ` rowspan="${Math.round(match.end - match.start)}"` : '';
           if (match && match.kind === 'class') {
-            html += `<td><div class="cell ${match.type}">
+            html += `<td${rs}><div class="cell ${match.type}">
           <div class="top-row"><span class="badge ${match.type}">${match.type}</span></div>
           <div class="subj">${match.subj}</div>
           <div class="venue">${match.venue}</div>
         </div></td>`;
           } else if (match && match.kind === 'break') {
-            html += `<td><div class="cell BR"><div class="brk">${match.label}</div></div></td>`;
+            html += `<td${rs}><div class="cell BR"><div class="brk">${match.label}</div></div></td>`;
           } else {
             html += `<td><div class="cell empty"></div></td>`;
           }
