@@ -827,7 +827,15 @@
 
     .sheet-body {
       overflow: auto;
-      padding: 14px 14px 22px;
+      padding: 12px 14px calc(22px + var(--safe-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .grid-scroll {
+      overflow: auto;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--carbon-1);
     }
 
     table.grid {
@@ -850,17 +858,19 @@
       text-align: center;
       background: linear-gradient(160deg, var(--rosso), var(--rosso-dk));
       border-radius: 8px;
+      box-shadow: 0 -6px 0 var(--carbon-1);
     }
 
     table.grid th.today-col {
-      box-shadow: 0 0 0 1.5px var(--giallo);
+      box-shadow: 0 -6px 0 var(--carbon-1), 0 0 0 1.5px var(--giallo);
     }
 
     table.grid th.timecol {
       left: 0;
-      z-index: 4;
+      z-index: 5;
       background: var(--carbon-3);
       color: var(--grigio);
+      box-shadow: -6px 0 0 var(--carbon-1), 0 -6px 0 var(--carbon-1);
     }
 
     table.grid td {
@@ -877,8 +887,9 @@
     table.grid td.timecell {
       position: sticky;
       left: 0;
-      z-index: 2;
+      z-index: 4;
       background: var(--carbon-1);
+      box-shadow: -6px 0 0 var(--carbon-1);
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
       color: var(--grigio);
@@ -887,6 +898,174 @@
       width: 58px;
       white-space: nowrap;
       line-height: 1.25;
+    }
+
+    /* ===== Mobile Day-Tab Switcher (Option B) ===== */
+    .mobile-week-view {
+      display: none;
+    }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--carbon-1);
+      padding: 2px 0 8px;
+    }
+
+    .day-tab {
+      position: relative;
+      background: var(--carbon-2);
+      border: 1px solid var(--line);
+      color: var(--grigio);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      padding: 9px 2px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .day-tab.active {
+      background: linear-gradient(160deg, var(--rosso), var(--rosso-dk));
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .day-tab.is-today::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--giallo);
+      transform: translateX(-50%);
+    }
+
+    .mobile-day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 220px;
+      touch-action: pan-y;
+    }
+
+    .m-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 11px;
+      border-radius: 12px;
+      background: var(--carbon-2);
+      border: 1px solid var(--line);
+    }
+
+    .m-card.type-L {
+      border-left: 3.5px solid var(--lecture);
+      background: rgba(225, 6, 0, 0.10);
+    }
+
+    .m-card.type-T {
+      border-left: 3.5px solid var(--tutorial);
+      background: rgba(255, 212, 0, 0.08);
+    }
+
+    .m-card.type-P {
+      border-left: 3.5px solid var(--practical);
+      background: rgba(168, 85, 247, 0.13);
+    }
+
+    .m-card.type-B {
+      border-left: 3.5px solid var(--break-c);
+      background: var(--carbon-3);
+      padding: 8px 11px;
+      opacity: 0.85;
+    }
+
+    .m-card .m-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--grigio);
+      width: 56px;
+      flex-shrink: 0;
+      line-height: 1.3;
+    }
+
+    .m-card .m-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .m-card .m-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .m-card .m-sub {
+      font-size: 11.5px;
+      color: var(--off);
+      margin-top: 2px;
+    }
+
+    .m-card .m-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--giallo);
+      margin-top: 3px;
+      opacity: 0.88;
+    }
+
+    .m-card .m-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .m-card .m-dur {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--giallo);
+      letter-spacing: 0.4px;
+    }
+
+    .m-card .m-right .chip.venue {
+      font-size: 10px;
+      padding: 4px 7px;
+      max-width: 118px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-swipe-hint {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--grigio);
+      opacity: 0.6;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-scroll {
+        display: none;
+      }
+
+      .mobile-week-view {
+        display: block;
+      }
     }
 
     table.grid tr.now-row td.timecell {
@@ -1173,7 +1352,15 @@
           <span><i style="background:var(--practical)"></i>Practical (P)</span>
           <span><i style="background:var(--break-c)"></i>Pitstop / Block</span>
         </div>
-        <table class="grid" id="gridTable"></table>
+        <div class="grid-scroll">
+          <table class="grid" id="gridTable"></table>
+        </div>
+
+        <div class="mobile-week-view" id="mobileWeekView">
+          <div class="day-tabs" id="dayTabs"></div>
+          <div class="mobile-day-list" id="mobileDayList"></div>
+          <div class="mobile-swipe-hint">Swipe left or right to switch day</div>
+        </div>
 
         <div class="subj-key">
           <h4>Subject Key</h4>
@@ -1212,8 +1399,8 @@
       "VLSI LAB": { full: "VLSI Design Lab-II", code: "18B15EC315" },
       DLM: { full: "Deep Learning for Multimedia (DE-4)", code: "19B12EC416" },
       SCE: { full: "Soft Computing in Electronics (DE-5)", code: "15B1NEC731" },
-      PV: { full: "Photovoltaic System Design (OE-1)", code: "27B12PH315" },
-      GENAI: { full: "Generative AI & LLM Engg (VAC)", code: "27B18CS312" },
+      PCL: { full: "Popular Culture and Literature (OE-1)", code: "27B12HS311" },
+      BAI: { full: "Basics of Artificial Intelligence (VAC)", code: "25B19EC611" },
     };
 
     // type: L / T / P ; kind: 'class' or 'break'
@@ -1233,10 +1420,10 @@
         C(9, 10, 'L', 'DLM', 'CR401 | JG'),
         C(10, 11, 'L', 'VLSI', 'LT3 | APN'),
         BR(12, 13, "Pitstop"),
-        C(13, 15, 'P', 'GENAI', 'CL06 | AMS,DPA'),
+        C(13, 15, 'L', 'BAI', 'G8 | BHG'),
       ],
       Wed: [
-        C(8, 9, 'L', 'PV', 'G2 | BCJ'),
+        C(8, 9, 'L', 'PCL', 'CS1 | KNP'),
         C(9, 10, 'L', 'SCE', 'CS4 | VKH'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'IOT', 'FF2 | MJ'),
@@ -1244,7 +1431,7 @@
         C(15, 16, 'L', 'VLSI', 'FF2 | APN'),
       ],
       Thu: [
-        C(8, 9, 'L', 'PV', 'G4 | BCJ'),
+        C(8, 9, 'L', 'PCL', 'FF6 | KNP'),
         C(9, 10, 'L', 'DLM', 'CR526 | JG'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'AWT', 'G8 | ABU'),
@@ -1259,13 +1446,13 @@
       Sat: [
         C(8, 9, 'L', 'DLM', 'FF8 | JG'),
         C(9, 10, 'L', 'SCE', 'FF7 | VKH'),
-        C(11, 12, 'L', 'GENAI', 'G8 | KRR'),
+        C(10, 12, 'L', 'BAI', 'G7 | BHG'),
       ],
     };
 
     /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v8';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v8';
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v11';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v11';
 
     try {
       if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
@@ -1309,6 +1496,7 @@
     function nowDecimal(d) { return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
     // 50-minute class periods end at :50 of their final slot (10-min break before next hour)
     function classEnd(it) { return it && it.kind === 'class' ? it.end - 10 / 60 : it.end; }
+    function subjInfo(k) { return SUBJECTS[k] || { full: k, code: '' }; }
     function getNextDayFirstClass(now) {
       for (let offset = 1; offset <= 7; offset++) {
         const dIdx = (now.getDay() + offset) % 7;
@@ -1383,7 +1571,7 @@
       if (current && current.kind === 'class') {
         heroCard.classList.add('live');
         heroLabel.textContent = 'LIVE NOW';
-        heroTitle.textContent = SUBJECTS[current.subj].full;
+        heroTitle.textContent = subjInfo(current.subj).full;
         heroMeta.innerHTML = `
       <span class="badge ${current.type}">${current.type === 'L' ? 'LECTURE' : current.type === 'T' ? 'TUTORIAL' : 'PRACTICAL'}</span>
       <span class="chip time">${fmtHour(current.start)} – ${fmtHour(classEnd(current))}</span>
@@ -1397,7 +1585,7 @@
         heroCard.classList.remove('live');
         heroLabel.textContent = 'UP NEXT';
         if (next.kind === 'class') {
-          heroTitle.textContent = SUBJECTS[next.subj].full;
+          heroTitle.textContent = subjInfo(next.subj).full;
           heroMeta.innerHTML = `
         <span class="badge ${next.type}">${next.type === 'L' ? 'LECTURE' : next.type === 'T' ? 'TUTORIAL' : 'PRACTICAL'}</span>
         <span class="chip time">Starts ${fmtHour(next.start)}</span>
@@ -1412,7 +1600,7 @@
         if (nextDay) {
           const nd = nextDay.item;
           heroLabel.textContent = `NEXT · ${nextDay.dayLabel}`;
-          heroTitle.textContent = SUBJECTS[nd.subj].full;
+          heroTitle.textContent = subjInfo(nd.subj).full;
           heroMeta.innerHTML = `
         <span class="badge ${nd.type}">${nd.type === 'L' ? 'LECTURE' : nd.type === 'T' ? 'TUTORIAL' : 'PRACTICAL'}</span>
         <span class="chip time">${fmtHour(nd.start)} – ${fmtHour(classEnd(nd))}</span>
@@ -1487,13 +1675,14 @@
         row.className = `row-item type-${it.type} ${state}`;
         row.style.setProperty('--row-delay', Math.min(idx * 40, 320) + 'ms');
         if (it.kind === 'class') {
-          const code = SUBJECTS[it.subj]?.code || '';
+          const info = subjInfo(it.subj);
+          const code = info.code || '';
           row.innerHTML = `
         <div class="t">${fmtHour(it.start)}<br>${fmtHour(classEnd(it))}</div>
         <div class="stripe-bar"></div>
         <div class="body">
           <div class="subj">${it.subj}</div>
-          <div class="venue">${SUBJECTS[it.subj].full}</div>
+          <div class="venue">${info.full}</div>
           ${code ? `<div class="code-line">CODE · ${code}</div>` : ''}
         </div>
         <div class="tag">
@@ -1572,6 +1761,92 @@
       ).join('');
     }
 
+    /* ============ RENDER: mobile Day-Tab Switcher (Option B) ============ */
+    let activeMobileDay = WEEK_ORDER.includes(DAYS[new Date().getDay()]) ? DAYS[new Date().getDay()] : 'Mon';
+
+    function renderMobileDayView(dayShort) {
+      if (dayShort && WEEK_ORDER.includes(dayShort)) activeMobileDay = dayShort;
+      const todayShort = DAYS[new Date().getDay()];
+      const tabsEl = document.getElementById('dayTabs');
+      const listEl = document.getElementById('mobileDayList');
+      if (!tabsEl || !listEl) return;
+
+      tabsEl.innerHTML = WEEK_ORDER.map(d =>
+        `<button type="button" class="day-tab${d === activeMobileDay ? ' active' : ''}${d === todayShort ? ' is-today' : ''}" data-day="${d}">${d.toUpperCase()}</button>`
+      ).join('');
+      tabsEl.querySelectorAll('.day-tab').forEach(btn => {
+        btn.addEventListener('click', () => renderMobileDayView(btn.dataset.day));
+      });
+
+      const items = (SCHEDULE[activeMobileDay] || []).slice().sort((a, b) => a.start - b.start);
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-day"><b>NO SESSIONS</b>Nothing scheduled for ${DAY_LABELS[activeMobileDay]}.</div>`;
+        return;
+      }
+
+      let html = '';
+      items.forEach((it, idx) => {
+        if (idx > 0) {
+          const prev = items[idx - 1];
+          const gap = it.start - prev.end;
+          if (gap >= 1) {
+            const hrs = Number.isInteger(gap) ? `${gap} hr${gap > 1 ? 's' : ''}` : `${Math.round(gap * 60)} min`;
+            html += `<div class="gap-row"><span>${hrs} free · ${fmtHour(prev.end)} – ${fmtHour(it.start)}</span></div>`;
+          }
+        }
+        if (it.kind === 'class') {
+          const info = subjInfo(it.subj);
+          const dur = it.end - it.start;
+          html += `<div class="m-card type-${it.type}">
+            <div class="m-time">${fmtHour(it.start)}<br>${fmtHour(classEnd(it))}</div>
+            <div class="m-body">
+              <div class="m-title">${it.subj}</div>
+              <div class="m-sub">${info.full}</div>
+              ${info.code ? `<div class="m-code">${info.code}</div>` : ''}
+            </div>
+            <div class="m-right">
+              <span class="badge ${it.type}">${it.type}</span>
+              ${dur > 1 ? `<span class="m-dur">${dur} HRS</span>` : ''}
+              <span class="chip venue">${it.venue}</span>
+            </div>
+          </div>`;
+        } else {
+          html += `<div class="m-card type-B">
+            <div class="m-time">${fmtHour(it.start)}<br>${fmtHour(classEnd(it))}</div>
+            <div class="m-body"><div class="m-title">${it.label}</div></div>
+            <div class="m-right"><span class="badge B">—</span></div>
+          </div>`;
+        }
+      });
+      listEl.innerHTML = html;
+    }
+
+    // Swipe left/right to switch day on mobile
+    (function () {
+      const listEl = document.getElementById('mobileDayList');
+      if (!listEl) return;
+      let startX = null, startY = null;
+      listEl.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      listEl.addEventListener('touchend', (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        startX = null;
+        startY = null;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const idx = WEEK_ORDER.indexOf(activeMobileDay);
+          const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+          if (nextIdx >= 0 && nextIdx < WEEK_ORDER.length) {
+            renderMobileDayView(WEEK_ORDER[nextIdx]);
+          }
+        }
+      }, { passive: true });
+      listEl.addEventListener('touchcancel', () => { startX = null; startY = null; }, { passive: true });
+    })();
+
     /* ============ TICK ============ */
     function tick() {
       const now = new Date();
@@ -1587,7 +1862,10 @@
     /* ============ Overlay open/close ============ */
     const overlay = document.getElementById('overlay');
     document.getElementById('openFull').addEventListener('click', () => {
+      const todayShort = DAYS[new Date().getDay()];
+      activeMobileDay = WEEK_ORDER.includes(todayShort) ? todayShort : 'Mon';
       buildFullGrid();
+      renderMobileDayView(activeMobileDay);
       overlay.classList.add('show');
       document.body.style.overflow = 'hidden';
     });
@@ -1626,6 +1904,12 @@
           } else {
             sheet.style.transform = '';
           }
+          startY = null;
+          deltaY = 0;
+        });
+        zone.addEventListener('touchcancel', () => {
+          sheet.style.transition = '';
+          sheet.style.transform = '';
           startY = null;
           deltaY = 0;
         });
