@@ -524,14 +524,70 @@
     .row-item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 10px;
+      gap: 10px;
+      padding: 9px 10px;
       border-radius: 10px;
-      margin: 3px 0;
+      margin: 2px 0;
       border: 1px solid transparent;
-      transition: background .15s ease;
+      transition: background .15s ease, border-color .15s ease;
       animation: rowIn .3s cubic-bezier(.2, .8, .2, 1) backwards;
       animation-delay: var(--row-delay, 0ms);
+    }
+
+    .row-item.type-L,
+    .row-item.type-T,
+    .row-item.type-P {
+      cursor: pointer;
+    }
+
+    .row-item.type-L:active,
+    .row-item.type-T:active,
+    .row-item.type-P:active {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .row-item .code-line {
+      display: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--giallo);
+      margin-top: 3px;
+      letter-spacing: 0.4px;
+      opacity: 0.9;
+    }
+
+    .row-item.expanded .code-line {
+      display: block;
+    }
+
+    .row-item.expanded {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .gap-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      margin: 1px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--grigio);
+      opacity: 0.72;
+    }
+
+    .gap-row::before,
+    .gap-row::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .gap-row span {
+      white-space: nowrap;
+      letter-spacing: 0.4px;
     }
 
     @keyframes rowIn {
@@ -612,6 +668,16 @@
 
     .row-item .tag {
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .row-item .tag .chip.venue {
+      font-size: 10.5px;
+      padding: 4px 7px;
+      margin-top: 0;
     }
 
     .empty-day {
@@ -693,12 +759,29 @@
       transform: translateY(0);
     }
 
+    .sheet-handle {
+      display: flex;
+      justify-content: center;
+      padding: 8px 0 2px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-handle i {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--line);
+      display: block;
+    }
+
     .sheet-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 18px;
+      padding: 10px 18px 14px;
       border-bottom: 1px solid var(--line);
+      touch-action: none;
     }
 
     .sheet-head h3 {
@@ -755,6 +838,9 @@
     }
 
     table.grid th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
       font-family: 'Orbitron', sans-serif;
       font-size: 11px;
       letter-spacing: 1.5px;
@@ -766,7 +852,13 @@
       border-radius: 8px;
     }
 
+    table.grid th.today-col {
+      box-shadow: 0 0 0 1.5px var(--giallo);
+    }
+
     table.grid th.timecol {
+      left: 0;
+      z-index: 4;
       background: var(--carbon-3);
       color: var(--grigio);
     }
@@ -775,16 +867,39 @@
       vertical-align: top;
       padding: 0;
       width: 120px;
+      height: 1px;
+    }
+
+    table.grid td[rowspan="2"] .cell {
+      min-height: 133px;
     }
 
     table.grid td.timecell {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--carbon-1);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--grigio);
       text-align: center;
-      padding-top: 10px;
-      width: 56px;
+      padding: 10px 4px 0;
+      width: 58px;
       white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    table.grid tr.now-row td.timecell {
+      color: var(--giallo);
+      font-weight: 700;
+    }
+
+    table.grid td.today-col .cell {
+      box-shadow: inset 0 0 0 1px rgba(255, 212, 0, 0.28);
+    }
+
+    table.grid tr.now-row td.today-col .cell {
+      box-shadow: inset 0 0 0 1.5px var(--giallo);
     }
 
     .cell {
@@ -932,6 +1047,10 @@
     }
 
     @media (max-width:520px) {
+      .page {
+        padding: 2px 14px calc(22px + var(--safe-bottom));
+      }
+
       table.grid td {
         width: 100px;
       }
@@ -942,6 +1061,28 @@
 
       .brand .txt b {
         font-size: 13px;
+      }
+
+      .today-scroll {
+        max-height: 50vh;
+      }
+
+      .row-item {
+        padding: 8px 8px;
+        gap: 8px;
+      }
+
+      .row-item .t {
+        width: 52px;
+        font-size: 10.5px;
+      }
+
+      .row-item .subj {
+        font-size: 13.5px;
+      }
+
+      .row-item .venue {
+        font-size: 10.5px;
       }
     }
 
@@ -1019,8 +1160,9 @@
 
   <!-- Full timetable overlay -->
   <div class="overlay" id="overlay">
-    <div class="sheet">
-      <div class="sheet-head">
+    <div class="sheet" id="fullSheet">
+      <div class="sheet-handle" id="sheetHandle"><i></i></div>
+      <div class="sheet-head" id="sheetHead">
         <h3>Full Week Grid<small>BATCH A8 · MON – SAT</small></h3>
         <button class="close-btn" id="closeFull">✕</button>
       </div>
@@ -1045,15 +1187,15 @@
     /* ============ DATA ============ */
     // Times as 24h decimal hours for easy math (8 => 8:00, 13 => 1:00 PM)
     const SLOTS = [
-      { s: 8, e: 9, label: "8-9 AM" },
-      { s: 9, e: 10, label: "9-10 AM" },
-      { s: 10, e: 11, label: "10-11 AM" },
-      { s: 11, e: 12, label: "11-12 PM" },
-      { s: 12, e: 13, label: "12-1 PM" },
-      { s: 13, e: 14, label: "1-2 PM" },
-      { s: 14, e: 15, label: "2-3 PM" },
-      { s: 15, e: 16, label: "3-4 PM" },
-      { s: 16, e: 17, label: "4-5 PM" },
+      { s: 8, e: 9, label: "8:00–8:50<br>AM" },
+      { s: 9, e: 10, label: "9:00–9:50<br>AM" },
+      { s: 10, e: 11, label: "10:00–10:50<br>AM" },
+      { s: 11, e: 12, label: "11:00–11:50<br>AM" },
+      { s: 12, e: 13, label: "12:00–12:50<br>PM" },
+      { s: 13, e: 14, label: "1:00–1:50<br>PM" },
+      { s: 14, e: 15, label: "2:00–2:50<br>PM" },
+      { s: 15, e: 16, label: "3:00–3:50<br>PM" },
+      { s: 16, e: 17, label: "4:00–4:50<br>PM" },
     ];
 
     const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; // JS getDay() order
@@ -1122,8 +1264,8 @@
     };
 
     /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v7';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v7';
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v8';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v8';
 
     try {
       if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
@@ -1165,6 +1307,23 @@
       return disp + ":" + String(mm).padStart(2, '0') + " " + ampm;
     }
     function nowDecimal(d) { return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
+    // 50-minute class periods end at :50 of their final slot (10-min break before next hour)
+    function classEnd(it) { return it && it.kind === 'class' ? it.end - 10 / 60 : it.end; }
+    function getNextDayFirstClass(now) {
+      for (let offset = 1; offset <= 7; offset++) {
+        const dIdx = (now.getDay() + offset) % 7;
+        const short = DAYS[dIdx];
+        if (!WEEK_ORDER.includes(short)) continue;
+        const list = (SCHEDULE[short] || []).filter(i => i.kind === 'class').sort((a, b) => a.start - b.start);
+        if (list.length) {
+          return {
+            dayLabel: offset === 1 ? 'TOMORROW' : DAY_LABELS[short].toUpperCase(),
+            item: list[0],
+          };
+        }
+      }
+      return null;
+    }
 
     /* ============ RENDER: header/date/clock ============ */
     function renderHeader(now) {
@@ -1187,7 +1346,7 @@
       (dayItems || []).forEach(item => {
         if (item.kind !== 'class') return;
         const left = ((item.start - dayStart) / span) * 100;
-        const width = ((item.end - item.start) / span) * 100;
+        const width = ((classEnd(item) - item.start) / span) * 100;
         const seg = document.createElement('div');
         seg.className = 'seg ' + (item.type === 'L' ? 'lecture' : item.type === 'T' ? 'tutorial' : 'practical');
         seg.style.left = left + "%";
@@ -1214,7 +1373,7 @@
 
       let current = null, next = null;
       for (const it of items) {
-        if (nowH >= it.start && nowH < it.end) { current = it; break; }
+        if (nowH >= it.start && nowH < classEnd(it)) { current = it; break; }
       }
       if (!current) {
         for (const it of items) { if (it.start > nowH) { next = it; break; } }
@@ -1227,13 +1386,13 @@
         heroTitle.textContent = SUBJECTS[current.subj].full;
         heroMeta.innerHTML = `
       <span class="badge ${current.type}">${current.type === 'L' ? 'LECTURE' : current.type === 'T' ? 'TUTORIAL' : 'PRACTICAL'}</span>
-      <span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>
+      <span class="chip time">${fmtHour(current.start)} – ${fmtHour(classEnd(current))}</span>
       <span class="chip venue">${current.venue}</span>`;
       } else if (current && current.kind === 'break') {
         heroCard.classList.remove('live');
         heroLabel.textContent = current.label === 'Pitstop' ? 'PIT STOP' : 'BLOCKED SLOT';
         heroTitle.textContent = current.label === 'Pitstop' ? 'Pitstop — refuel & reset' : 'Reserved / no class';
-        heroMeta.innerHTML = `<span class="chip time">${fmtHour(current.start)} – ${fmtHour(current.end)}</span>`;
+        heroMeta.innerHTML = `<span class="chip time">${fmtHour(current.start)} – ${fmtHour(classEnd(current))}</span>`;
       } else if (next) {
         heroCard.classList.remove('live');
         heroLabel.textContent = 'UP NEXT';
@@ -1249,8 +1408,19 @@
         }
       } else {
         heroCard.classList.remove('live');
-        heroLabel.textContent = 'STANDBY';
-        heroTitle.textContent = items.length ? 'Day complete — no more sessions' : 'No classes scheduled today';
+        const nextDay = getNextDayFirstClass(now);
+        if (nextDay) {
+          const nd = nextDay.item;
+          heroLabel.textContent = `NEXT · ${nextDay.dayLabel}`;
+          heroTitle.textContent = SUBJECTS[nd.subj].full;
+          heroMeta.innerHTML = `
+        <span class="badge ${nd.type}">${nd.type === 'L' ? 'LECTURE' : nd.type === 'T' ? 'TUTORIAL' : 'PRACTICAL'}</span>
+        <span class="chip time">${fmtHour(nd.start)} – ${fmtHour(classEnd(nd))}</span>
+        <span class="chip venue">${nd.venue}</span>`;
+        } else {
+          heroLabel.textContent = 'STANDBY';
+          heroTitle.textContent = items.length ? 'Day complete — no more sessions' : 'No classes scheduled today';
+        }
       }
 
       if (heroTitle.textContent !== prevHeroTitle) {
@@ -1271,19 +1441,21 @@
         setTimeout(() => dayCount.classList.remove('flash'), 900);
       }
 
-      const activeStateKey = dayShort + '_' + items.map(it => (nowH >= it.end ? 'p' : (current === it ? 'l' : (next === it ? 'n' : '')))).join('-');
+      const activeStateKey = dayShort + '_' + items.map(it => (nowH >= classEnd(it) ? 'p' : (current === it ? 'l' : (next === it ? 'n' : '')))).join('-');
       if (scroll.dataset.renderState === activeStateKey && scroll.children.length > 0) {
         return;
       }
 
       // If already rendered for this day, update row states in-place without re-rendering DOM or auto-scrolling
-      if (scroll.dataset.renderedDay === dayShort && scroll.children.length === items.length && !scroll.querySelector('.empty-day')) {
+      const rowNodes = Array.from(scroll.querySelectorAll('.row-item'));
+      if (scroll.dataset.renderedDay === dayShort && rowNodes.length === items.length && !scroll.querySelector('.empty-day')) {
         scroll.dataset.renderState = activeStateKey;
-        Array.from(scroll.children).forEach((row, idx) => {
+        rowNodes.forEach((row, idx) => {
           const it = items[idx];
           if (!it) return;
-          const state = (nowH >= it.end) ? 'past' : (current === it ? 'live' : (next === it ? 'next' : ''));
-          row.className = `row-item type-${it.type} ${state}`;
+          const exp = row.classList.contains('expanded') ? ' expanded' : '';
+          const state = (nowH >= classEnd(it)) ? 'past' : (current === it ? 'live' : (next === it ? 'next' : ''));
+          row.className = `row-item type-${it.type} ${state}${exp}`;
         });
         return;
       }
@@ -1299,25 +1471,39 @@
         return;
       }
       items.forEach((it, idx) => {
+        if (idx > 0) {
+          const prev = items[idx - 1];
+          const gap = it.start - prev.end;
+          if (gap >= 1) {
+            const gapRow = document.createElement('div');
+            gapRow.className = 'gap-row';
+            const hrs = Number.isInteger(gap) ? `${gap} hr${gap > 1 ? 's' : ''}` : `${Math.round(gap * 60)} min`;
+            gapRow.innerHTML = `<span>${hrs} free · ${fmtHour(prev.end)} – ${fmtHour(it.start)}</span>`;
+            scroll.appendChild(gapRow);
+          }
+        }
         const row = document.createElement('div');
-        const state = (nowH >= it.end) ? 'past' : (current === it ? 'live' : (next === it ? 'next' : ''));
+        const state = (nowH >= classEnd(it)) ? 'past' : (current === it ? 'live' : (next === it ? 'next' : ''));
         row.className = `row-item type-${it.type} ${state}`;
         row.style.setProperty('--row-delay', Math.min(idx * 40, 320) + 'ms');
         if (it.kind === 'class') {
+          const code = SUBJECTS[it.subj]?.code || '';
           row.innerHTML = `
-        <div class="t">${fmtHour(it.start)}<br>${fmtHour(it.end)}</div>
+        <div class="t">${fmtHour(it.start)}<br>${fmtHour(classEnd(it))}</div>
         <div class="stripe-bar"></div>
         <div class="body">
           <div class="subj">${it.subj}</div>
           <div class="venue">${SUBJECTS[it.subj].full}</div>
+          ${code ? `<div class="code-line">CODE · ${code}</div>` : ''}
         </div>
         <div class="tag">
           <div class="badge ${it.type}">${it.type}</div>
-          <div class="chip venue" style="margin-top:6px;">${it.venue}</div>
+          <div class="chip venue">${it.venue}</div>
         </div>`;
+          row.addEventListener('click', () => row.classList.toggle('expanded'));
         } else {
           row.innerHTML = `
-        <div class="t">${fmtHour(it.start)}<br>${fmtHour(it.end)}</div>
+        <div class="t">${fmtHour(it.start)}<br>${fmtHour(classEnd(it))}</div>
         <div class="stripe-bar"></div>
         <div class="body"><div class="subj">${it.label}</div></div>
         <div class="tag"><div class="badge B">—</div></div>`;
@@ -1340,28 +1526,33 @@
     /* ============ RENDER: full grid ============ */
     function buildFullGrid() {
       const table = document.getElementById('gridTable');
+      const now = new Date();
+      const todayShort = DAYS[now.getDay()];
+      const nowH = nowDecimal(now);
       let html = '<thead><tr><th class="timecol">Time</th>';
-      WEEK_ORDER.forEach(d => html += `<th>${DAY_LABELS[d]}</th>`);
+      WEEK_ORDER.forEach(d => html += `<th class="${d === todayShort ? 'today-col' : ''}">${DAY_LABELS[d]}</th>`);
       html += '</tr></thead><tbody>';
 
       SLOTS.forEach(slot => {
-        html += `<tr><td class="timecell">${slot.label}</td>`;
+        const isNowRow = nowH >= slot.s && nowH < slot.e;
+        html += `<tr class="${isNowRow ? 'now-row' : ''}"><td class="timecell">${slot.label}</td>`;
         WEEK_ORDER.forEach(d => {
           const items = SCHEDULE[d] || [];
+          const colCls = d === todayShort ? ' class="today-col"' : '';
           const covering = items.find(it => slot.s > it.start && slot.s < it.end);
           if (covering) return;
           const match = items.find(it => it.start === slot.s);
           const rs = match && match.end - match.start > 1 ? ` rowspan="${Math.round(match.end - match.start)}"` : '';
           if (match && match.kind === 'class') {
-            html += `<td${rs}><div class="cell ${match.type}">
+            html += `<td${colCls}${rs}><div class="cell ${match.type}">
           <div class="top-row"><span class="badge ${match.type}">${match.type}</span></div>
           <div class="subj">${match.subj}</div>
           <div class="venue">${match.venue}</div>
         </div></td>`;
           } else if (match && match.kind === 'break') {
-            html += `<td${rs}><div class="cell BR"><div class="brk">${match.label}</div></div></td>`;
+            html += `<td${colCls}${rs}><div class="cell BR"><div class="brk">${match.label}</div></div></td>`;
           } else {
-            html += `<td><div class="cell empty"></div></td>`;
+            html += `<td${colCls}><div class="cell empty"></div></td>`;
           }
         });
         html += '</tr>';
@@ -1403,10 +1594,43 @@
     document.getElementById('closeFull').addEventListener('click', closeOverlay);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(); });
     function closeOverlay() {
+      const sheet = document.getElementById('fullSheet');
+      if (sheet) sheet.style.transform = '';
       overlay.classList.remove('show');
       document.body.style.overflow = '';
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlay(); });
+
+    /* ============ Swipe down to close Full Grid (mobile) ============ */
+    (function () {
+      const sheet = document.getElementById('fullSheet');
+      const dragZones = [document.getElementById('sheetHandle'), document.getElementById('sheetHead')];
+      let startY = null, deltaY = 0;
+      dragZones.forEach(zone => {
+        if (!zone) return;
+        zone.addEventListener('touchstart', (e) => {
+          startY = e.touches[0].clientY;
+          deltaY = 0;
+          sheet.style.transition = 'none';
+        }, { passive: true });
+        zone.addEventListener('touchmove', (e) => {
+          if (startY === null) return;
+          deltaY = Math.max(0, e.touches[0].clientY - startY);
+          sheet.style.transform = `translateY(${deltaY}px)`;
+        }, { passive: true });
+        zone.addEventListener('touchend', () => {
+          if (startY === null) return;
+          sheet.style.transition = '';
+          if (deltaY > 70) {
+            closeOverlay();
+          } else {
+            sheet.style.transform = '';
+          }
+          startY = null;
+          deltaY = 0;
+        });
+      });
+    })();
   </script>
 </body>
 
