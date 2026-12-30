@@ -802,6 +802,42 @@
       margin-top: 3px;
     }
 
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--carbon-3);
+      border: 1px solid var(--line);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--giallo);
+      background: rgba(255, 212, 0, 0.12);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.ok {
+      border-color: #22c55e;
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
     .close-btn {
       width: 34px;
       height: 34px;
@@ -1343,7 +1379,16 @@
       <div class="sheet-handle" id="sheetHandle"><i></i></div>
       <div class="sheet-head" id="sheetHead">
         <h3>Full Week Grid<small>BATCH A8 · MON – SAT</small></h3>
-        <button class="close-btn" id="closeFull">✕</button>
+        <div class="sheet-actions">
+          <button class="icon-btn" id="downloadGrid" title="Download timetable as PNG" aria-label="Download full timetable image">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+          <button class="close-btn" id="closeFull" aria-label="Close">✕</button>
+        </div>
       </div>
       <div class="sheet-body">
         <div class="legend-full">
@@ -1869,6 +1914,280 @@
       overlay.classList.add('show');
       document.body.style.overflow = 'hidden';
     });
+    /* ============ Export Full Week Grid as PNG (100% Offline Canvas) ============ */
+    function rrPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function downloadTimetableImage() {
+      const btn = document.getElementById('downloadGrid');
+      const dpr = 2;
+      const pad = 28;
+      const headerH = 74;
+      const timeW = 104;
+      const colW = 188;
+      const gap = 8;
+      const dayHdrH = 38;
+      const rowH = 74;
+      const numRows = SLOTS.length;
+      const numCols = WEEK_ORDER.length;
+
+      const gridW = timeW + gap + numCols * colW + (numCols - 1) * gap;
+      const gridH = dayHdrH + gap + numRows * rowH + (numRows - 1) * gap;
+
+      const entries = Object.entries(SUBJECTS);
+      const keyCols = 2;
+      const keyRows = Math.ceil(entries.length / keyCols);
+      const keyH = 44 + keyRows * 24 + 14;
+
+      const W = pad * 2 + gridW;
+      const H = pad + headerH + gridH + 18 + keyH + pad;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      // Background
+      ctx.fillStyle = '#08090b';
+      ctx.fillRect(0, 0, W, H);
+      const glow = ctx.createRadialGradient(180, 0, 10, 180, 0, 520);
+      glow.addColorStop(0, 'rgba(225,6,0,0.22)');
+      glow.addColorStop(1, 'rgba(225,6,0,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Header badge + title
+      rrPath(ctx, pad, pad, 46, 46, 11);
+      ctx.fillStyle = '#e10600';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 18px Orbitron, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('A8', pad + 23, pad + 24);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#f3f4f6';
+      ctx.font = '800 22px Orbitron, "Segoe UI", sans-serif';
+      ctx.fillText('GRID // A8', pad + 60, pad + 18);
+      ctx.fillStyle = '#9aa1ab';
+      ctx.font = '600 12px "JetBrains Mono", Consolas, monospace';
+      ctx.fillText('ECE · SEM VI · EVEN 2027 · 50-MIN PERIODS', pad + 60, pad + 39);
+
+      // Legend (right side of header)
+      const legItems = [
+        ['#e10600', 'Lecture (L)'],
+        ['#ffd400', 'Tutorial (T)'],
+        ['#a855f7', 'Practical (P)'],
+        ['#3a3f47', 'Pitstop'],
+      ];
+      let lx = W - pad;
+      ctx.font = '600 11.5px "JetBrains Mono", Consolas, monospace';
+      ctx.textBaseline = 'middle';
+      for (let i = legItems.length - 1; i >= 0; i--) {
+        const [color, label] = legItems[i];
+        const tw = ctx.measureText(label).width;
+        lx -= tw;
+        ctx.fillStyle = '#c7cbd2';
+        ctx.textAlign = 'left';
+        ctx.fillText(label, lx, pad + 24);
+        lx -= 16;
+        rrPath(ctx, lx, pad + 18, 11, 11, 3);
+        ctx.fillStyle = color;
+        ctx.fill();
+        lx -= 18;
+      }
+
+      const gx = pad;
+      const gy = pad + headerH;
+
+      // Time header
+      rrPath(ctx, gx, gy, timeW, dayHdrH, 9);
+      ctx.fillStyle = '#24272d';
+      ctx.fill();
+      ctx.fillStyle = '#9aa1ab';
+      ctx.font = '700 11px Orbitron, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TIME', gx + timeW / 2, gy + dayHdrH / 2 + 1);
+
+      // Day headers
+      WEEK_ORDER.forEach((d, cIdx) => {
+        const x = gx + timeW + gap + cIdx * (colW + gap);
+        rrPath(ctx, x, gy, colW, dayHdrH, 9);
+        const grad = ctx.createLinearGradient(x, gy, x, gy + dayHdrH);
+        grad.addColorStop(0, '#e10600');
+        grad.addColorStop(1, '#a60400');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 12px Orbitron, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(DAY_LABELS[d].toUpperCase(), x + colW / 2, gy + dayHdrH / 2 + 1);
+      });
+
+      // Time labels
+      SLOTS.forEach((slot, rIdx) => {
+        const y = gy + dayHdrH + gap + rIdx * (rowH + gap);
+        const clean = slot.label.replace('<br>', ' ');
+        const parts = slot.label.split('<br>');
+        ctx.fillStyle = '#9aa1ab';
+        ctx.font = '600 11.5px "JetBrains Mono", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(parts[0], gx + timeW / 2, y + rowH / 2 - 7);
+        if (parts[1]) {
+          ctx.fillStyle = '#6f7680';
+          ctx.font = '600 10.5px "JetBrains Mono", Consolas, monospace';
+          ctx.fillText(parts[1], gx + timeW / 2, y + rowH / 2 + 9);
+        } else {
+          ctx.fillText(clean, gx + timeW / 2, y + rowH / 2);
+        }
+      });
+
+      // Grid cells
+      const palette = {
+        L: { bg: 'rgba(225,6,0,0.16)', border: 'rgba(225,6,0,0.55)', badge: '#e10600', bt: '#ffffff' },
+        T: { bg: 'rgba(255,212,0,0.14)', border: 'rgba(255,212,0,0.55)', badge: '#ffd400', bt: '#171400' },
+        P: { bg: 'rgba(168,85,247,0.20)', border: 'rgba(168,85,247,0.60)', badge: '#a855f7', bt: '#ffffff' },
+      };
+
+      WEEK_ORDER.forEach((d, cIdx) => {
+        const x = gx + timeW + gap + cIdx * (colW + gap);
+        const items = SCHEDULE[d] || [];
+        SLOTS.forEach((slot, rIdx) => {
+          const covering = items.find(it => slot.s > it.start && slot.s < it.end);
+          if (covering) return;
+          const match = items.find(it => it.start === slot.s);
+          const span = match ? Math.max(1, Math.round(match.end - match.start)) : 1;
+          const y = gy + dayHdrH + gap + rIdx * (rowH + gap);
+          const h = span * rowH + (span - 1) * gap;
+
+          rrPath(ctx, x, y, colW, h, 10);
+          if (match && match.kind === 'class') {
+            const p = palette[match.type] || palette.L;
+            ctx.fillStyle = p.bg;
+            ctx.fill();
+            ctx.strokeStyle = p.border;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+
+            // Badge
+            rrPath(ctx, x + 11, y + 10, 26, 20, 6);
+            ctx.fillStyle = p.badge;
+            ctx.fill();
+            ctx.fillStyle = p.bt;
+            ctx.font = '800 11px Orbitron, "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(match.type, x + 24, y + 20.5);
+
+            // Duration pill for 2-hr sessions
+            if (span > 1) {
+              ctx.fillStyle = '#ffd400';
+              ctx.font = '700 10px "JetBrains Mono", Consolas, monospace';
+              ctx.textAlign = 'right';
+              ctx.fillText(`${span} HRS`, x + colW - 11, y + 20.5);
+            }
+
+            // Subject
+            const midY = span > 1 ? y + h / 2 + 4 : y + 43;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = span > 1 ? '700 17px "Titillium Web", "Segoe UI", sans-serif' : '700 15px "Titillium Web", "Segoe UI", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(match.subj, x + 11, midY);
+
+            // Venue
+            ctx.fillStyle = '#c7cbd2';
+            ctx.font = '600 11px "JetBrains Mono", Consolas, monospace';
+            ctx.fillText(match.venue, x + 11, midY + (span > 1 ? 21 : 17));
+          } else if (match && match.kind === 'break') {
+            ctx.fillStyle = '#1f2329';
+            ctx.fill();
+            ctx.strokeStyle = '#333842';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = '#9aa1ab';
+            ctx.font = '600 11.5px "JetBrains Mono", Consolas, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(match.label.toUpperCase(), x + colW / 2, y + h / 2);
+          } else {
+            ctx.fillStyle = 'rgba(255,255,255,0.018)';
+            ctx.fill();
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = '#262a31';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      });
+
+      // Subject Key box
+      const ky = gy + gridH + 18;
+      rrPath(ctx, gx, ky, gridW, keyH, 12);
+      ctx.fillStyle = '#14171c';
+      ctx.fill();
+      ctx.strokeStyle = '#2e323a';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#9aa1ab';
+      ctx.font = '700 11px Orbitron, "Segoe UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SUBJECT KEY', gx + 16, ky + 22);
+
+      const halfW = (gridW - 32) / keyCols;
+      entries.forEach(([abbr, info], i) => {
+        const col = Math.floor(i / keyRows);
+        const row = i % keyRows;
+        const tx = gx + 16 + col * halfW;
+        const ty = ky + 48 + row * 24;
+        ctx.fillStyle = '#ffd400';
+        ctx.font = '700 11.5px "JetBrains Mono", Consolas, monospace';
+        ctx.fillText(abbr, tx, ty);
+        ctx.fillStyle = '#c7cbd2';
+        ctx.font = '500 12px "Titillium Web", "Segoe UI", sans-serif';
+        ctx.fillText(`${info.full}${info.code ? '  (' + info.code + ')' : ''}`, tx + 84, ty);
+      });
+
+      // Trigger download
+      const filename = 'A8-Timetable-Sem6-Even2027.png';
+      const trigger = (url, revoke) => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (blob) trigger(URL.createObjectURL(blob), true);
+          else trigger(canvas.toDataURL('image/png'), false);
+        }, 'image/png');
+      } else {
+        trigger(canvas.toDataURL('image/png'), false);
+      }
+
+      if (btn) {
+        btn.classList.add('ok');
+        setTimeout(() => btn.classList.remove('ok'), 1200);
+      }
+    }
+
+    document.getElementById('downloadGrid').addEventListener('click', downloadTimetableImage);
     document.getElementById('closeFull').addEventListener('click', closeOverlay);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) closeOverlay(); });
     function closeOverlay() {
