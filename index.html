@@ -1070,7 +1070,7 @@
       "VLSI LAB": { full: "VLSI Design Lab-II", code: "18B15EC315" },
       DLM: { full: "Deep Learning for Multimedia (DE-4)", code: "19B12EC416" },
       SCE: { full: "Soft Computing in Electronics (DE-5)", code: "15B1NEC731" },
-      CS: { full: "Cyber Security (OE-1)", code: "23B12CS341" },
+      PV: { full: "Photovoltaic System Design (OE-1)", code: "27B12PH315" },
       GENAI: { full: "Generative AI & LLM Engg (VAC)", code: "27B18CS312" },
     };
 
@@ -1094,7 +1094,7 @@
         C(13, 15, 'P', 'GENAI', 'CL06 | AMS,DPA'),
       ],
       Wed: [
-        C(8, 9, 'L', 'CS', 'CS3 | MSI'),
+        C(8, 9, 'L', 'PV', 'G2 | BCJ'),
         C(9, 10, 'L', 'SCE', 'CS4 | VKH'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'IOT', 'FF2 | MJ'),
@@ -1102,7 +1102,7 @@
         C(15, 16, 'L', 'VLSI', 'FF2 | APN'),
       ],
       Thu: [
-        C(8, 9, 'L', 'CS', 'G9 | MSI'),
+        C(8, 9, 'L', 'PV', 'G4 | BCJ'),
         C(9, 10, 'L', 'DLM', 'CR526 | JG'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'AWT', 'G8 | ABU'),
@@ -1118,13 +1118,12 @@
         C(8, 9, 'L', 'DLM', 'FF8 | JG'),
         C(9, 10, 'L', 'SCE', 'FF7 | VKH'),
         C(11, 12, 'L', 'GENAI', 'G8 | KRR'),
-        C(12, 13, 'L', 'CS', 'G2 | MSI'),
       ],
     };
 
     /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v6';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v6';
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v7';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v7';
 
     try {
       if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
