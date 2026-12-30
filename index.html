@@ -1444,8 +1444,8 @@
       "VLSI LAB": { full: "VLSI Design Lab-II", code: "18B15EC315" },
       DLM: { full: "Deep Learning for Multimedia (DE-4)", code: "19B12EC416" },
       SCE: { full: "Soft Computing in Electronics (DE-5)", code: "15B1NEC731" },
-      PCL: { full: "Popular Culture and Literature (OE-1)", code: "27B12HS311" },
-      BAI: { full: "Basics of Artificial Intelligence (VAC)", code: "25B19EC611" },
+      PV: { full: "Photovoltaic System Design (OE-1)", code: "27B12PH315" },
+      GENAI: { full: "Generative AI & LLM Engg (VAC)", code: "27B18CS312" },
     };
 
     // type: L / T / P ; kind: 'class' or 'break'
@@ -1465,10 +1465,10 @@
         C(9, 10, 'L', 'DLM', 'CR401 | JG'),
         C(10, 11, 'L', 'VLSI', 'LT3 | APN'),
         BR(12, 13, "Pitstop"),
-        C(13, 15, 'L', 'BAI', 'G8 | BHG'),
+        C(13, 15, 'P', 'GENAI', 'CL06 | AMS,DPA'),
       ],
       Wed: [
-        C(8, 9, 'L', 'PCL', 'CS1 | KNP'),
+        C(8, 9, 'L', 'PV', 'G2 | BCJ'),
         C(9, 10, 'L', 'SCE', 'CS4 | VKH'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'IOT', 'FF2 | MJ'),
@@ -1476,7 +1476,7 @@
         C(15, 16, 'L', 'VLSI', 'FF2 | APN'),
       ],
       Thu: [
-        C(8, 9, 'L', 'PCL', 'FF6 | KNP'),
+        C(8, 9, 'L', 'PV', 'G4 | BCJ'),
         C(9, 10, 'L', 'DLM', 'CR526 | JG'),
         BR(12, 13, "Pitstop"),
         C(13, 14, 'L', 'AWT', 'G8 | ABU'),
@@ -1491,13 +1491,13 @@
       Sat: [
         C(8, 9, 'L', 'DLM', 'FF8 | JG'),
         C(9, 10, 'L', 'SCE', 'FF7 | VKH'),
-        C(10, 12, 'L', 'BAI', 'G7 | BHG'),
+        C(11, 12, 'L', 'GENAI', 'G8 | KRR'),
       ],
     };
 
     /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v11';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v11';
+    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v13';
+    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v13';
 
     try {
       if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
