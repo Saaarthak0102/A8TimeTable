@@ -24,9 +24,9 @@ class WidgetStateResolverTest {
     @Before
     fun setUp() {
         val path = System.getProperty("scheduleJsonPath")
-            ?: listOf("../schedule.json", "../../schedule.json", "schedule.json")
+            ?: listOf("data/schedule.json", "../data/schedule.json", "../../data/schedule.json")
                 .firstOrNull { File(it).exists() }
-            ?: error("Could not locate root schedule.json for unit tests")
+            ?: error("Could not locate data/schedule.json for unit tests")
         rootData = ScheduleParser.parse(File(path).readText(Charsets.UTF_8))
         sarthakData = rootData.resolveProfile(ProfilePrefs.PROFILE_SARTHAK)
         pratyakshData = rootData.resolveProfile(ProfilePrefs.PROFILE_PRATYAKSH)
