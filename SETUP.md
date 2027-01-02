@@ -113,7 +113,7 @@ Open your repo on GitHub → **Settings** → **Secrets and variables** → **Ac
 
 If you want to build on your own computer:
 1. Install **JDK 17**, **Android SDK (API 35)**, and **Gradle 8.11.1**.
-2. Make sure the two OFL fonts are placed in `android/app/src/main/res/font/` (`doto_static.ttf` and `instrument_serif.ttf`, with `OFL_Doto.txt` and `OFL_InstrumentSerif.txt`).
+2. Make sure the two OFL fonts are placed in `android/app/src/main/res/font/` (`doto_static.ttf` and `instrument_serif.ttf`), and their licenses (`OFL_Doto.txt` and `OFL_InstrumentSerif.txt`) are placed in `android/app/src/main/assets/licenses/` (not inside `res/font/`, which only allows `.xml`, `.ttf`, `.ttc`, or `.otf`).
    - Doto is a variable font; generate a static round-dot instance with `fonttools`:
      ```bash
      pip install fonttools

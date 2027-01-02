@@ -27,23 +27,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Ensure OFL fonts exist in res/font (Doto static + Instrument Serif)
+      - name: Ensure OFL fonts exist in res/font and licenses in assets/licenses
         run: |
           FONT_DIR="android/app/src/main/res/font"
-          mkdir -p "$FONT_DIR"
+          LICENSE_DIR="android/app/src/main/assets/licenses"
+          mkdir -p "$FONT_DIR" "$LICENSE_DIR"
           if [ ! -f "$FONT_DIR/doto_static.ttf" ] || [ ! -f "$FONT_DIR/instrument_serif.ttf" ]; then
             python -m pip install --quiet fonttools
             curl -fsSL -o /tmp/Doto-VF.ttf \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"
-            curl -fsSL -o "$FONT_DIR/OFL_Doto.txt" \
+            curl -fsSL -o "$LICENSE_DIR/OFL_Doto.txt" \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/OFL.txt"
             python -c "from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; f=TTFont('/tmp/Doto-VF.ttf'); s=instantiateVariableFont(f, {'wght': 700, 'ROND': 100}); s.save('$FONT_DIR/doto_static.ttf')"
             curl -fsSL -o "$FONT_DIR/instrument_serif.ttf" \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/InstrumentSerif-Regular.ttf"
-            curl -fsSL -o "$FONT_DIR/OFL_InstrumentSerif.txt" \
+            curl -fsSL -o "$LICENSE_DIR/OFL_InstrumentSerif.txt" \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/OFL.txt"
           fi
-          ls -la "$FONT_DIR"
+          ls -la "$FONT_DIR" "$LICENSE_DIR"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
