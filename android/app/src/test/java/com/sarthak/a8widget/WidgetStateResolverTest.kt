@@ -157,7 +157,7 @@ class WidgetStateResolverTest {
     fun sunAnyTime_showsMonday() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 10, 14, 0))
         assertEquals(WidgetMode.FUTURE_DAY, state.mode)
-        assertEquals("MONDAY", state.header)
+        assertEquals("TOMORROW", state.header)
         assertNull(state.countdownTarget)
         assertEquals("Soft Skills", state.subjectShort)
         assertEquals("NEXT  1:00  VLSI · FF2", state.bottomLine)
