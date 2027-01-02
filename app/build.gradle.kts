@@ -21,18 +21,19 @@ val hasReleaseSigning = missingSigningVars.isEmpty()
 val isCi = System.getenv("CI").equals("true", ignoreCase = true)
 val allowUnsignedLocal = System.getenv("ALLOW_UNSIGNED_RELEASE").equals("true", ignoreCase = true)
 
-// Copy the single source of truth schedule.json from repo root into generated APK assets
+// Copy the single source of truth data/schedule.json into generated APK assets
 val generatedScheduleDir = layout.buildDirectory.dir("generated/scheduleAssets")
 val copyRootSchedule by tasks.registering(Copy::class) {
-    from(rootProject.file("../schedule.json"))
+    from(rootProject.file("data/schedule.json"))
     into(generatedScheduleDir)
 }
 
 android {
-    namespace = "com.sarthak.a8widget"
+    namespace = "com.sarthak.dotslot"
     compileSdk = 35
 
     defaultConfig {
+        // Kept as com.sarthak.a8widget so updates install cleanly over existing builds
         applicationId = "com.sarthak.a8widget"
         minSdk = 31
         targetSdk = 35
@@ -129,7 +130,7 @@ tasks.matching { it.name == "assembleRelease" || it.name == "packageRelease" }.c
 }
 
 tasks.withType<Test> {
-    systemProperty("scheduleJsonPath", rootProject.file("../schedule.json").absolutePath)
+    systemProperty("scheduleJsonPath", rootProject.file("data/schedule.json").absolutePath)
 }
 
 dependencies {

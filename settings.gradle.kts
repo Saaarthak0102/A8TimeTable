@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "A8GridWidget"
+rootProject.name = "DotSlot"
 include(":app")

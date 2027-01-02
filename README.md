@@ -1,61 +1,93 @@
-# A8 // Grid — Timetable App & Native Widget
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="DotSlot icon" />
+</p>
 
-Personal timetable for **Batch A8 · ECE · Sem VI · Even 2027** (profiles: **Sarthak** and **Pratyaksh**), powered by a single source of truth ([`schedule.json`](schedule.json)):
+<h1 align="center">DotSlot</h1>
 
-1. **Web Timetable (PWA)** — Shows Sarthak's timetable offline with live tracking and PNG export.
-2. **Android App + Home-Screen Widget (`android/`)** — Full Jetpack Compose Nothing OS-style app + 4×2 `RemoteViews` widget for CMF Phone 2 Pro.
+<p align="center">
+  A minimal Android timetable app and home-screen widget, inspired by Nothing OS.
+</p>
 
----
-
-## Single Source of Truth: `schedule.json`
-
-- `SUBJECTS` — all subjects (`short`, `full`, `code`).
-- `SCHEDULE` — base weekly timetable (Sarthak's schedule), 50-minute classes ending at `:50`.
-- `PROFILES` — per-person overrides (`remove` subjects + `add` entries, sorted by start time):
-  - `sarthak`: base schedule unchanged.
-  - `pratyaksh`: removes `SCE`, `PV`, `GENAI`; adds `NWS`, `CYBER`, `AGENTIC`.
-
-Edit `schedule.json` once and push:
-- **Web app:** `sw.js` uses **network-first** for `schedule.json` and filters the Subject Key & PNG export to Sarthak's subjects only.
-- **Android app & widget:** `.github/workflows/android.yml` copies `schedule.json` into the APK assets, tests both profiles for valid subjects and zero overlaps, and builds a signed release APK.
+> Unofficial project — not affiliated with or endorsed by Nothing Technology Limited. No Nothing logos or fonts are used.
 
 ---
 
-## Android App & Widget (`android/`)
+## Screenshots
 
-- **App screens (Jetpack Compose, dark `#000000` / `#1B1C20` / `#F2F2F2` / `#A0A0A8` / `#E10600`):**
-  - **First launch:** Pick **Sarthak** or **Pratyaksh** → **Add widget** (with Skip & Battery settings shortcut) → Home. Saved in `SharedPreferences`.
-  - **Today tab:** Live/Upcoming card, ticking countdown, dotted 8 AM–5 PM progress strip, and today's class cards with free-gap dividers and tap-to-show course code.
-  - **Week tab:** Swipeable `MON`–`SAT` day tabs (today selected) + **Full Week Grid** toggle (2-hour blocks span 2 rows, current slot highlighted) + **Save as image** (`Pictures/A8 Grid` via `MediaStore`).
-  - **Settings tab:** Switch profile (updates app, widget & alarms immediately), Add widget, Battery settings, Refresh widget.
-- **Widget (`RemoteViews`, 4×2, no internet permission):**
-  - Header (**Doto**) and subject (**Instrument Serif**) are rendered to crisp density-aware bitmaps so they display correctly on Nothing Launcher.
-  - Live `Chronometer` countdown (hidden on future days), red dot only beside `LIVE`.
-  - Only two states: `LIVE` and `UPCOMING` (`UPCOMING · TODAY` / `UPCOMING · <WEEKDAY>`), with `NEXT  End of day` when no class follows that day.
-  - Before a user is chosen, shows **"Open A8 Grid to set up"** and opens the app on tap.
-- **Fonts (OFL):** **Doto** (static round-dot instance), **Instrument Serif**, and **Space Grotesk**.
+Screenshots will be added to [`docs/screenshots/`](docs/screenshots/) once captured from a device:
 
-See **[SETUP.md](SETUP.md)** for keystore setup, installing on your phone, sending the APK to Pratyaksh, and editing profiles.
+- `onboarding.png` — first-launch profile picker and widget setup
+- `today.png` — live class status, dotted day strip, and today's schedule
+- `week.png` — swipeable day view and full weekly grid
+- `widget-live.png` — 4×2 home-screen widget during an active class
+- `widget-upcoming.png` — 4×2 home-screen widget before the next class
 
 ---
 
-## Web Timetable (PWA)
+## Features
 
-Serve over HTTP (e.g., `python -m http.server 8000`) or host on GitHub Pages — browsers block `fetch('./schedule.json')` on `file://`.
+**App (Jetpack Compose)**
+- **First-launch onboarding** — choose a profile, pin the 4×2 widget, and open Battery settings.
+- **Today tab** — live/upcoming status card with ticking countdown, dotted 8 AM–5 PM progress strip, free-gap dividers, and tap-to-expand course codes.
+- **Week tab** — swipeable `MON`–`SAT` day tabs, a full weekly grid view (multi-hour blocks span rows, current slot highlighted), and PNG export to `Pictures/DotSlot`.
+- **Settings tab** — switch profile (updates app, widget, and alarms immediately), pin widget, open Battery settings, or manually refresh the widget.
+
+**Home-Screen Widget (4×2 `RemoteViews`)**
+- No internet permission — reads bundled [`data/schedule.json`](data/schedule.json) locally.
+- Two clear states: `LIVE` (with red dot indicator) and `UPCOMING` (`UPCOMING · TODAY` / `UPCOMING · <WEEKDAY>`).
+- Live `Chronometer` countdown (hidden on future days).
+- Prompts **"Open DotSlot to set up"** before a profile is selected.
 
 ---
 
-## Project Structure
+## Nothing OS-Inspired Design Notes
 
-```text
-├── schedule.json                 # Single source of truth (web + Android + profiles)
-├── index.html                    # Web timetable PWA (Sarthak)
-├── sw.js                         # Service Worker (network-first for schedule.json)
-├── manifest.json                 # PWA manifest
-├── android/
-│   ├── app/build.gradle.kts      # Compose + copies schedule.json + font checks
-│   ├── app/src/main/             # Compose UI, WidgetProvider, resolver, bitmap renderer
-│   └── app/src/test/             # JUnit tests for both profiles & overlap validation
-├── .github/workflows/android.yml # CI: OFL fonts, tests, signed APK, apksigner check
-└── SETUP.md                      # Setup guide (including sharing with Pratyaksh)
-```
+- **Dot-matrix accents** — dotted daily progress strip, dotted free-gap dividers, dot-matrix `A8` adaptive launcher icon (with Android themed `monochrome` layer), and static **Doto** headers.
+- **Fonts (OFL, bundled locally)** — **Doto** (static round-dot instance), **Instrument Serif**, and **Space Grotesk**.
+- **Palette** — `#000000` background, `#1B1C20` surface cards, `#F2F2F2` primary text, `#A0A0A8` muted text, `#E10600` accent red.
+
+---
+
+## Install
+
+1. Download the latest APK from **GitHub Releases** (or the `dotslot-apk` artifact in **Actions**).
+2. Install it on your Android device (Android 12 / API 31+), allowing *Install unknown apps*.
+3. Open **DotSlot**, choose a profile, pin the 4×2 widget, and set Battery usage to **Unrestricted**.
+
+See [`docs/SETUP.md`](docs/SETUP.md) for signing, building from source, updating the timetable, and adding a profile.
+
+---
+
+## Tech Stack
+
+- **Kotlin** & **Jetpack Compose** (Material 3)
+- **Android AppWidgets (`RemoteViews`)** & **`AlarmManager`**
+- **`MediaStore`** for weekly grid PNG export
+- **JUnit 4** + `org.json` for state-logic and schedule validation tests
+- **Gradle Kotlin DSL** & **GitHub Actions**
+
+---
+
+## How the Widget Updates
+
+- **Exact alarms** — `WidgetStateResolver` computes the exact `nextTransition` timestamp (class start, class end, or 10 minutes before the next class after a free gap). `WidgetAlarmScheduler` schedules an `AlarmManager.setExactAndAllowWhileIdle` alarm (with a safe inexact fallback if exact-alarm permission is revoked) and refreshes on boot, time/timezone changes, and app updates (`MY_PACKAGE_REPLACED`).
+- **`RemoteViews` & bitmap text** — launchers such as Nothing Launcher ignore custom `@font/...` resources inside `RemoteViews` `TextView`s. `WidgetTextBitmap` renders the **Doto** header and **Instrument Serif** subject into density-aware `Bitmap`s, while the countdown uses a native `Chronometer` ticking directly in the launcher process.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the data-flow diagram.
+
+---
+
+## License & Font Credits
+
+Licensed under **[GPL-3.0](LICENSE)**.
+
+Bundled open-source fonts (SIL Open Font License 1.1, licenses in [`app/src/main/assets/licenses/`](app/src/main/assets/licenses/)):
+- **Doto** — [`OFL_Doto.txt`](app/src/main/assets/licenses/OFL_Doto.txt)
+- **Instrument Serif** — [`OFL_InstrumentSerif.txt`](app/src/main/assets/licenses/OFL_InstrumentSerif.txt)
+- **Space Grotesk** — [`OFL_SpaceGrotesk.txt`](app/src/main/assets/licenses/OFL_SpaceGrotesk.txt)
+
+---
+
+## Credits
+
+Designed and built by **Sarthak Sabharwal** — [saaarthak.tech](https://saaarthak.tech) · [github.com/Saaarthak0102](https://github.com/Saaarthak0102)
