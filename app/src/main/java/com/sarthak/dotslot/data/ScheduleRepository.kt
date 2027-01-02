@@ -1,4 +1,4 @@
-package com.sarthak.a8widget
+package com.sarthak.dotslot.data
 
 import android.content.Context
 

@@ -1,4 +1,10 @@
-package com.sarthak.a8widget
+package com.sarthak.dotslot
+
+import com.sarthak.dotslot.data.ProfilePrefs
+import com.sarthak.dotslot.data.ScheduleData
+import com.sarthak.dotslot.data.ScheduleParser
+import com.sarthak.dotslot.domain.WidgetMode
+import com.sarthak.dotslot.domain.WidgetStateResolver
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

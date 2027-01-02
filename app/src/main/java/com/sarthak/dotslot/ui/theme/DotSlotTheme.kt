@@ -1,4 +1,4 @@
-package com.sarthak.a8widget.ui
+package com.sarthak.dotslot.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -7,9 +7,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import com.sarthak.a8widget.R
+import com.sarthak.dotslot.R
 
-object A8Colors {
+object DotSlotColors {
     val Background = Color(0xFF000000)
     val Card = Color(0xFF1B1C20)
     val CardSubtle = Color(0xFF111216)
@@ -34,21 +34,21 @@ val SpaceGroteskFont = FontFamily(
     Font(R.font.space_grotesk_bold, FontWeight.Bold)
 )
 
-private val A8DarkScheme = darkColorScheme(
-    background = A8Colors.Background,
-    surface = A8Colors.Card,
-    onBackground = A8Colors.TextPrimary,
-    onSurface = A8Colors.TextPrimary,
-    primary = A8Colors.TextPrimary,
-    onPrimary = A8Colors.Background,
-    secondary = A8Colors.AccentRed,
-    onSecondary = A8Colors.TextPrimary
+private val DotSlotDarkScheme = darkColorScheme(
+    background = DotSlotColors.Background,
+    surface = DotSlotColors.Card,
+    onBackground = DotSlotColors.TextPrimary,
+    onSurface = DotSlotColors.TextPrimary,
+    primary = DotSlotColors.TextPrimary,
+    onPrimary = DotSlotColors.Background,
+    secondary = DotSlotColors.AccentRed,
+    onSecondary = DotSlotColors.TextPrimary
 )
 
 @Composable
-fun A8Theme(content: @Composable () -> Unit) {
+fun DotSlotTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = A8DarkScheme,
+        colorScheme = DotSlotDarkScheme,
         content = content
     )
 }

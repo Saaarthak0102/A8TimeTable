@@ -1,4 +1,4 @@
-package com.sarthak.a8widget
+package com.sarthak.dotslot.export
 
 import android.content.ContentValues
 import android.content.Context
@@ -10,6 +10,8 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Environment
 import android.provider.MediaStore
+import com.sarthak.dotslot.R
+import com.sarthak.dotslot.data.ScheduleData
 import java.time.DayOfWeek
 import kotlin.math.ceil
 import kotlin.math.max
@@ -32,11 +34,11 @@ object TimetableExporter {
         data: ScheduleData
     ): Result<String> = runCatching {
         val bitmap = renderGridBitmap(context, profileLabel, data)
-        val fileName = "A8Grid-${profileLabel}-Sem6-Even2027.png"
+        val fileName = "DotSlot-${profileLabel}-Sem6-Even2027.png"
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/A8 Grid")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/DotSlot")
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
         val resolver = context.contentResolver
@@ -49,7 +51,7 @@ object TimetableExporter {
         values.put(MediaStore.Images.Media.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
         bitmap.recycle()
-        "Pictures/A8 Grid/$fileName"
+        "Pictures/DotSlot/$fileName"
     }
 
     private fun renderGridBitmap(
@@ -92,7 +94,7 @@ object TimetableExporter {
         paint.typeface = doto
         paint.textSize = 44f
         paint.letterSpacing = 0.08f
-        canvas.drawText("A8 GRID · ${profileLabel.uppercase()}", pad, pad + 48f, paint)
+        canvas.drawText("DOTSLOT · ${profileLabel.uppercase()}", pad, pad + 48f, paint)
 
         paint.color = Color.parseColor("#A0A0A8")
         paint.typeface = sans

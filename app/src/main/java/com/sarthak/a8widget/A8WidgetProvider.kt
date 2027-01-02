@@ -10,6 +10,15 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
+import com.sarthak.dotslot.MainActivity
+import com.sarthak.dotslot.R
+import com.sarthak.dotslot.data.ProfilePrefs
+import com.sarthak.dotslot.data.ScheduleRepository
+import com.sarthak.dotslot.domain.WidgetMode
+import com.sarthak.dotslot.domain.WidgetState
+import com.sarthak.dotslot.domain.WidgetStateResolver
+import com.sarthak.dotslot.widget.WidgetAlarmScheduler
+import com.sarthak.dotslot.widget.WidgetTextBitmap
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -113,7 +122,7 @@ class A8WidgetProvider : AppWidgetProvider() {
                 R.id.widget_header_img,
                 WidgetTextBitmap.render(
                     context = context,
-                    text = "A8 GRID",
+                    text = "DOTSLOT",
                     fontResId = R.font.doto_static,
                     textSizeSp = 12f,
                     color = muted,
@@ -122,20 +131,20 @@ class A8WidgetProvider : AppWidgetProvider() {
                     uppercase = true
                 )
             )
-            views.setContentDescription(R.id.widget_header_img, "A8 Grid")
+            views.setContentDescription(R.id.widget_header_img, "DotSlot")
 
             views.setImageViewBitmap(
                 R.id.widget_subject_img,
                 WidgetTextBitmap.render(
                     context = context,
-                    text = "Open A8 Grid to set up",
+                    text = "Open DotSlot to set up",
                     fontResId = R.font.instrument_serif,
                     textSizeSp = 24f,
                     color = primary,
                     maxWidthDp = 290f
                 )
             )
-            views.setContentDescription(R.id.widget_subject_img, "Open A8 Grid to set up")
+            views.setContentDescription(R.id.widget_subject_img, "Open DotSlot to set up")
             views.setTextViewText(R.id.widget_details, "Tap to choose Sarthak or Pratyaksh")
             views.setTextViewText(R.id.widget_bottom, "Batch A8 · Sem VI · Even 2027")
 

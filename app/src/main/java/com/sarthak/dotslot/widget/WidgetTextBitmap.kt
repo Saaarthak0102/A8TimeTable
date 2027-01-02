@@ -1,4 +1,4 @@
-package com.sarthak.a8widget
+package com.sarthak.dotslot.widget
 
 import android.content.Context
 import android.graphics.Bitmap

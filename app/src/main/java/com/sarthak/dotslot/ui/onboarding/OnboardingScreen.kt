@@ -1,4 +1,4 @@
-package com.sarthak.a8widget.ui
+package com.sarthak.dotslot.ui.onboarding
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.sarthak.a8widget.ProfilePrefs
+import com.sarthak.dotslot.data.ProfilePrefs
+import com.sarthak.dotslot.ui.theme.DotSlotColors
+import com.sarthak.dotslot.ui.theme.DotoFont
+import com.sarthak.dotslot.ui.theme.InstrumentSerifFont
+import com.sarthak.dotslot.ui.theme.SpaceGroteskFont
 
 @Composable
 fun OnboardingScreen(
@@ -42,24 +46,24 @@ fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(A8Colors.Background)
+            .background(DotSlotColors.Background)
             .padding(horizontal = 24.dp, vertical = 48.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
             Text(
-                text = "A8 GRID",
+                text = "DOTSLOT",
                 fontFamily = DotoFont,
                 fontSize = 14.sp,
                 letterSpacing = 2.sp,
-                color = A8Colors.TextSecondary
+                color = DotSlotColors.TextSecondary
             )
             Spacer(Modifier.height(14.dp))
             Text(
                 text = if (step == 0) "Who are you?" else "Add widget",
                 fontFamily = DotoFont,
                 fontSize = 32.sp,
-                color = A8Colors.TextPrimary
+                color = DotSlotColors.TextPrimary
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -71,7 +75,7 @@ fun OnboardingScreen(
                 fontFamily = SpaceGroteskFont,
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
-                color = A8Colors.TextSecondary
+                color = DotSlotColors.TextSecondary
             )
         }
 
@@ -103,7 +107,7 @@ fun OnboardingScreen(
                     text = "Set Battery usage to Unrestricted on Nothing OS so class-boundary alarms fire on time.",
                     fontFamily = SpaceGroteskFont,
                     fontSize = 13.sp,
-                    color = A8Colors.TextSecondary,
+                    color = DotSlotColors.TextSecondary,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
                 Spacer(Modifier.height(8.dp))
@@ -120,7 +124,7 @@ fun OnboardingScreen(
                         fontFamily = SpaceGroteskFont,
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,
-                        color = A8Colors.TextSecondary
+                        color = DotSlotColors.TextSecondary
                     )
                 }
             }
@@ -137,7 +141,7 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .size(if (idx == step) 8.dp else 6.dp)
                         .clip(CircleShape)
-                        .background(if (idx == step) A8Colors.TextPrimary else A8Colors.Divider)
+                        .background(if (idx == step) DotSlotColors.TextPrimary else DotSlotColors.Divider)
                 )
                 if (idx == 0) Spacer(Modifier.width(8.dp))
             }
@@ -155,7 +159,7 @@ private fun ProfilePickCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
-            .background(A8Colors.Card)
+            .background(DotSlotColors.Card)
             .clickable(onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 26.dp)
     ) {
@@ -163,14 +167,14 @@ private fun ProfilePickCard(
             text = name,
             fontFamily = InstrumentSerifFont,
             fontSize = 36.sp,
-            color = A8Colors.TextPrimary
+            color = DotSlotColors.TextPrimary
         )
         Spacer(Modifier.height(6.dp))
         Text(
             text = subtitle,
             fontFamily = SpaceGroteskFont,
             fontSize = 13.5.sp,
-            color = A8Colors.TextSecondary
+            color = DotSlotColors.TextSecondary
         )
     }
 }
@@ -186,7 +190,7 @@ fun PrimaryPillButton(
             .fillMaxWidth()
             .height(54.dp)
             .clip(CircleShape)
-            .background(A8Colors.TextPrimary)
+            .background(DotSlotColors.TextPrimary)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -195,7 +199,7 @@ fun PrimaryPillButton(
             fontFamily = SpaceGroteskFont,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp,
-            color = A8Colors.Background
+            color = DotSlotColors.Background
         )
     }
 }
@@ -211,8 +215,8 @@ fun SecondaryPillButton(
             .fillMaxWidth()
             .height(54.dp)
             .clip(CircleShape)
-            .background(A8Colors.Card)
-            .border(1.dp, A8Colors.Divider, CircleShape)
+            .background(DotSlotColors.Card)
+            .border(1.dp, DotSlotColors.Divider, CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -221,7 +225,7 @@ fun SecondaryPillButton(
             fontFamily = SpaceGroteskFont,
             fontWeight = FontWeight.Medium,
             fontSize = 15.sp,
-            color = A8Colors.TextPrimary
+            color = DotSlotColors.TextPrimary
         )
     }
 }

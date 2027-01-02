@@ -1,4 +1,8 @@
-package com.sarthak.a8widget
+package com.sarthak.dotslot.domain
+
+import com.sarthak.dotslot.data.ScheduleData
+import com.sarthak.dotslot.data.ScheduleEntry
+import com.sarthak.dotslot.data.SubjectInfo
 
 import java.time.Duration
 import java.time.LocalDate

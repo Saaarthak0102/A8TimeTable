@@ -1,4 +1,4 @@
-package com.sarthak.a8widget
+package com.sarthak.dotslot
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -13,9 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.sarthak.a8widget.ui.A8Theme
-import com.sarthak.a8widget.ui.HomeScreen
-import com.sarthak.a8widget.ui.OnboardingScreen
+import com.sarthak.a8widget.A8WidgetProvider
+import com.sarthak.dotslot.data.ProfilePrefs
+import com.sarthak.dotslot.data.ScheduleRepository
+import com.sarthak.dotslot.export.TimetableExporter
+import com.sarthak.dotslot.ui.HomeScreen
+import com.sarthak.dotslot.ui.onboarding.OnboardingScreen
+import com.sarthak.dotslot.ui.theme.DotSlotTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,7 +40,7 @@ class MainActivity : ComponentActivity() {
                 A8WidgetProvider.refreshAll(this)
             }
 
-            A8Theme {
+            DotSlotTheme {
                 if (showOnboarding || savedProfile == null) {
                     OnboardingScreen(
                         onSelectProfile = selectProfile,
@@ -88,7 +92,7 @@ class MainActivity : ComponentActivity() {
         } else {
             Toast.makeText(
                 this,
-                "Add the A8 Grid widget from your home screen picker.",
+                "Add the DotSlot widget from your home screen picker.",
                 Toast.LENGTH_LONG
             ).show()
         }
