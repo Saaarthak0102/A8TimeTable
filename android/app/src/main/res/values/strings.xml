@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">A8 Grid</string>
+    <string name="widget_label">A8 Grid</string>
+    <string name="widget_description">Current and next class for Batch A8 (Nothing OS style)</string>
+    <string name="launcher_subtitle">Batch A8 · ECE · Sem VI · Even 2027</string>
+    <string name="btn_add_widget">Add widget</string>
+    <string name="btn_battery_settings">Battery settings</string>
+    <string name="btn_refresh_widget">Refresh widget</string>
+    <string name="hint_unrestricted">For exact class-boundary updates on Nothing OS, set Battery usage to Unrestricted.</string>
+</resources>

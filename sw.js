@@ -1,9 +1,10 @@
-const CACHE_NAME = 'a8-timetable-shell-v13';
+const CACHE_NAME = 'a8-timetable-shell-v14';
 const FONT_CACHE_NAME = 'a8-timetable-fonts-v1';
 
 const APP_SHELL_FILES = [
   './',
   './index.html',
+  './schedule.json',
   './manifest.json',
   './icon.svg',
   './favicon.png',
@@ -63,7 +64,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Stale-While-Revalidate / Cache-First fallback strategy for local app files
+  // 2. Network-First strategy for schedule.json so edits show up immediately
+  if (url.origin === self.location.origin && url.pathname.endsWith('/schedule.json')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseToCache = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // 3. Stale-While-Revalidate / Cache-First fallback strategy for local app files
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(event.request).then((cachedResponse) => {

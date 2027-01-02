@@ -1,0 +1,96 @@
+{
+  "SUBJECTS": {
+    "VLSI": {
+      "short": "VLSI",
+      "full": "Digital CMOS VLSI Design",
+      "code": "24B12EC313"
+    },
+    "IOT": {
+      "short": "IoT",
+      "full": "Intro to IoT & Embedded Systems",
+      "code": "24B12EC314"
+    },
+    "AWT": {
+      "short": "AWT",
+      "full": "Advance Wireless Technologies",
+      "code": "24B31EC313"
+    },
+    "HSS": {
+      "short": "Soft Skills",
+      "full": "Soft Skill for Employability",
+      "code": "24B15HS311"
+    },
+    "IOT LAB": {
+      "short": "IoT Lab",
+      "full": "Embedded Systems / IoT Lab",
+      "code": "18B15EC313"
+    },
+    "VLSI LAB": {
+      "short": "VLSI Lab",
+      "full": "VLSI Design Lab-II",
+      "code": "18B15EC315"
+    },
+    "DLM": {
+      "short": "DLM",
+      "full": "Deep Learning for Multimedia (DE-4)",
+      "code": "19B12EC416"
+    },
+    "SCE": {
+      "short": "SCE",
+      "full": "Soft Computing in Electronics (DE-5)",
+      "code": "15B1NEC731"
+    },
+    "PV": {
+      "short": "Photovoltaic",
+      "full": "Photovoltaic System Design (OE-1)",
+      "code": "27B12PH315"
+    },
+    "GENAI": {
+      "short": "GenAI",
+      "full": "Generative AI & LLM Engg (VAC)",
+      "code": "27B18CS312"
+    }
+  },
+  "SCHEDULE": {
+    "Mon": [
+      { "start": 10, "end": 12, "type": "L", "kind": "class", "subj": "HSS", "venue": "LT3 | KNP" },
+      { "start": 12, "end": 13, "type": "B", "kind": "break", "label": "Pitstop" },
+      { "start": 13, "end": 14, "type": "L", "kind": "class", "subj": "VLSI", "venue": "FF2 | APN" },
+      { "start": 14, "end": 15, "type": "L", "kind": "class", "subj": "AWT", "venue": "FF2 | ABU" },
+      { "start": 15, "end": 17, "type": "P", "kind": "class", "subj": "IOT LAB", "venue": "IOT Lab | RHA,RDR" }
+    ],
+    "Tue": [
+      { "start": 8, "end": 9, "type": "L", "kind": "class", "subj": "SCE", "venue": "CS12 | VKH" },
+      { "start": 9, "end": 10, "type": "L", "kind": "class", "subj": "DLM", "venue": "CR401 | JG" },
+      { "start": 10, "end": 11, "type": "L", "kind": "class", "subj": "VLSI", "venue": "LT3 | APN" },
+      { "start": 12, "end": 13, "type": "B", "kind": "break", "label": "Pitstop" },
+      { "start": 13, "end": 15, "type": "P", "kind": "class", "subj": "GENAI", "venue": "CL06 | AMS,DPA" }
+    ],
+    "Wed": [
+      { "start": 8, "end": 9, "type": "L", "kind": "class", "subj": "PV", "venue": "G2 | BCJ" },
+      { "start": 9, "end": 10, "type": "L", "kind": "class", "subj": "SCE", "venue": "CS4 | VKH" },
+      { "start": 12, "end": 13, "type": "B", "kind": "break", "label": "Pitstop" },
+      { "start": 13, "end": 14, "type": "L", "kind": "class", "subj": "IOT", "venue": "FF2 | MJ" },
+      { "start": 14, "end": 15, "type": "L", "kind": "class", "subj": "AWT", "venue": "FF2 | ABU" },
+      { "start": 15, "end": 16, "type": "L", "kind": "class", "subj": "VLSI", "venue": "FF2 | APN" }
+    ],
+    "Thu": [
+      { "start": 8, "end": 9, "type": "L", "kind": "class", "subj": "PV", "venue": "G4 | BCJ" },
+      { "start": 9, "end": 10, "type": "L", "kind": "class", "subj": "DLM", "venue": "CR526 | JG" },
+      { "start": 12, "end": 13, "type": "B", "kind": "break", "label": "Pitstop" },
+      { "start": 13, "end": 14, "type": "L", "kind": "class", "subj": "AWT", "venue": "G8 | ABU" },
+      { "start": 14, "end": 15, "type": "L", "kind": "class", "subj": "IOT", "venue": "G8 | MJ" }
+    ],
+    "Fri": [
+      { "start": 8, "end": 10, "type": "L", "kind": "class", "subj": "HSS", "venue": "G5 | DKL" },
+      { "start": 11, "end": 12, "type": "L", "kind": "class", "subj": "IOT", "venue": "G8 | MJ" },
+      { "start": 12, "end": 13, "type": "B", "kind": "break", "label": "Pitstop" },
+      { "start": 13, "end": 15, "type": "P", "kind": "class", "subj": "VLSI LAB", "venue": "VDA | BVI,GRA" }
+    ],
+    "Sat": [
+      { "start": 8, "end": 9, "type": "L", "kind": "class", "subj": "DLM", "venue": "FF8 | JG" },
+      { "start": 9, "end": 10, "type": "L", "kind": "class", "subj": "SCE", "venue": "FF7 | VKH" },
+      { "start": 11, "end": 12, "type": "L", "kind": "class", "subj": "GENAI", "venue": "G8 | KRR" }
+    ]
+  }
+}

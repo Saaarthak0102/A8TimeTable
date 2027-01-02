@@ -1434,92 +1434,10 @@
     const DAY_LABELS = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
     const WEEK_ORDER = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-    // Subject legend
-    let SUBJECTS = {
-      VLSI: { full: "Digital CMOS VLSI Design", code: "24B12EC313" },
-      IOT: { full: "Intro to IoT & Embedded Systems", code: "24B12EC314" },
-      AWT: { full: "Advance Wireless Technologies", code: "24B31EC313" },
-      HSS: { full: "Soft Skill for Employability", code: "24B15HS311" },
-      "IOT LAB": { full: "Embedded Systems / IoT Lab", code: "18B15EC313" },
-      "VLSI LAB": { full: "VLSI Design Lab-II", code: "18B15EC315" },
-      DLM: { full: "Deep Learning for Multimedia (DE-4)", code: "19B12EC416" },
-      SCE: { full: "Soft Computing in Electronics (DE-5)", code: "15B1NEC731" },
-      PV: { full: "Photovoltaic System Design (OE-1)", code: "27B12PH315" },
-      GENAI: { full: "Generative AI & LLM Engg (VAC)", code: "27B18CS312" },
-    };
-
-    // type: L / T / P ; kind: 'class' or 'break'
-    function C(start, end, type, subj, venue) { return { start, end, type, kind: 'class', subj, venue }; }
-    function BR(start, end, label) { return { start, end, type: 'B', kind: 'break', label }; }
-
-    let SCHEDULE = {
-      Mon: [
-        C(10, 12, 'L', 'HSS', 'LT3 | KNP'),
-        BR(12, 13, "Pitstop"),
-        C(13, 14, 'L', 'VLSI', 'FF2 | APN'),
-        C(14, 15, 'L', 'AWT', 'FF2 | ABU'),
-        C(15, 17, 'P', 'IOT LAB', 'IOT Lab | RHA,RDR'),
-      ],
-      Tue: [
-        C(8, 9, 'L', 'SCE', 'CS12 | VKH'),
-        C(9, 10, 'L', 'DLM', 'CR401 | JG'),
-        C(10, 11, 'L', 'VLSI', 'LT3 | APN'),
-        BR(12, 13, "Pitstop"),
-        C(13, 15, 'P', 'GENAI', 'CL06 | AMS,DPA'),
-      ],
-      Wed: [
-        C(8, 9, 'L', 'PV', 'G2 | BCJ'),
-        C(9, 10, 'L', 'SCE', 'CS4 | VKH'),
-        BR(12, 13, "Pitstop"),
-        C(13, 14, 'L', 'IOT', 'FF2 | MJ'),
-        C(14, 15, 'L', 'AWT', 'FF2 | ABU'),
-        C(15, 16, 'L', 'VLSI', 'FF2 | APN'),
-      ],
-      Thu: [
-        C(8, 9, 'L', 'PV', 'G4 | BCJ'),
-        C(9, 10, 'L', 'DLM', 'CR526 | JG'),
-        BR(12, 13, "Pitstop"),
-        C(13, 14, 'L', 'AWT', 'G8 | ABU'),
-        C(14, 15, 'L', 'IOT', 'G8 | MJ'),
-      ],
-      Fri: [
-        C(8, 10, 'L', 'HSS', 'G5 | DKL'),
-        C(11, 12, 'L', 'IOT', 'G8 | MJ'),
-        BR(12, 13, "Pitstop"),
-        C(13, 15, 'P', 'VLSI LAB', 'VDA | BVI,GRA'),
-      ],
-      Sat: [
-        C(8, 9, 'L', 'DLM', 'FF8 | JG'),
-        C(9, 10, 'L', 'SCE', 'FF7 | VKH'),
-        C(11, 12, 'L', 'GENAI', 'G8 | KRR'),
-      ],
-    };
-
-    /* ============ LOCAL STORAGE PERSISTENCE & OFFLINE CACHE ============ */
-    const STORAGE_KEY_SCHEDULE = 'a8_timetable_schedule_v13';
-    const STORAGE_KEY_SUBJECTS = 'a8_timetable_subjects_v13';
-
-    try {
-      if (!localStorage.getItem(STORAGE_KEY_SCHEDULE)) {
-        localStorage.setItem(STORAGE_KEY_SCHEDULE, JSON.stringify(SCHEDULE));
-      } else {
-        const savedSchedule = JSON.parse(localStorage.getItem(STORAGE_KEY_SCHEDULE));
-        if (savedSchedule && typeof savedSchedule === 'object') {
-          SCHEDULE = savedSchedule;
-        }
-      }
-
-      if (!localStorage.getItem(STORAGE_KEY_SUBJECTS)) {
-        localStorage.setItem(STORAGE_KEY_SUBJECTS, JSON.stringify(SUBJECTS));
-      } else {
-        const savedSubjects = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBJECTS));
-        if (savedSubjects && typeof savedSubjects === 'object') {
-          SUBJECTS = savedSubjects;
-        }
-      }
-    } catch (e) {
-      console.warn('localStorage access failed or offline restricted:', e);
-    }
+    // Loaded from ./schedule.json (single source of truth)
+    let SUBJECTS = {};
+    let SCHEDULE = {};
+    let dataLoaded = false;
 
     // Register Service Worker for 100% offline PWA capability
     if ('serviceWorker' in navigator) {
@@ -1528,6 +1446,42 @@
           .then((reg) => console.log('[PWA] Service Worker registered for offline access:', reg.scope))
           .catch((err) => console.warn('[PWA] Service Worker registration failed:', err));
       });
+    }
+
+    function showLoadError(err) {
+      const heroCard = document.getElementById('heroCard');
+      const heroLabel = document.getElementById('heroLabel');
+      const heroTitle = document.getElementById('heroTitle');
+      const heroMeta = document.getElementById('heroMeta');
+      const scroll = document.getElementById('todayScroll');
+      const dayCount = document.getElementById('dayCount');
+      const openBtn = document.getElementById('openFull');
+      if (heroCard) heroCard.classList.remove('live');
+      if (heroLabel) heroLabel.textContent = 'DATA ERROR';
+      if (heroTitle) heroTitle.textContent = 'Could not load schedule.json';
+      if (heroMeta) {
+        heroMeta.innerHTML = `<span class="chip">${String(err && err.message ? err.message : 'Network or CORS error')}</span>`;
+      }
+      if (dayCount) dayCount.textContent = 'unavailable';
+      if (scroll) {
+        const hint = location.protocol === 'file:'
+          ? 'Browsers block fetch() on file:// URLs. Open this app via a local server or GitHub Pages.'
+          : 'Make sure schedule.json exists beside index.html and try refreshing.';
+        scroll.innerHTML = `<div class="empty-day"><b>LOAD FAILED</b>${hint}</div>`;
+      }
+      if (openBtn) openBtn.disabled = true;
+    }
+
+    async function loadSchedule() {
+      const res = await fetch('./schedule.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || typeof data.SUBJECTS !== 'object' || typeof data.SCHEDULE !== 'object') {
+        throw new Error('Invalid schedule.json format');
+      }
+      SUBJECTS = data.SUBJECTS;
+      SCHEDULE = data.SCHEDULE;
+      dataLoaded = true;
     }
 
     /* ============ HELPERS ============ */
@@ -1894,6 +1848,7 @@
 
     /* ============ TICK ============ */
     function tick() {
+      if (!dataLoaded) return;
       const now = new Date();
       const dayShort = renderHeader(now);
       const items = SCHEDULE[dayShort] || [];
@@ -1901,12 +1856,24 @@
       renderTodayPanel(dayShort, now);
     }
 
-    tick();
-    setInterval(tick, 30000); // refresh every 30s
+    // Render date/clock immediately; render schedule only after schedule.json loads
+    renderHeader(new Date());
+    document.getElementById('heroLabel').textContent = 'LOADING';
+    document.getElementById('heroTitle').textContent = 'Loading schedule…';
+    loadSchedule()
+      .then(() => {
+        tick();
+        setInterval(tick, 30000); // refresh every 30s
+      })
+      .catch((err) => {
+        console.error('[Schedule] Failed to load schedule.json:', err);
+        showLoadError(err);
+      });
 
     /* ============ Overlay open/close ============ */
     const overlay = document.getElementById('overlay');
     document.getElementById('openFull').addEventListener('click', () => {
+      if (!dataLoaded) return;
       const todayShort = DAYS[new Date().getDay()];
       activeMobileDay = WEEK_ORDER.includes(todayShort) ? todayShort : 'Mon';
       buildFullGrid();
@@ -1927,6 +1894,7 @@
     }
 
     function downloadTimetableImage() {
+      if (!dataLoaded) return;
       const btn = document.getElementById('downloadGrid');
       const dpr = 2;
       const pad = 28;
