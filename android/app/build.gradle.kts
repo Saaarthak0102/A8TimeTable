@@ -6,14 +6,19 @@ plugins {
 val ciVersionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
 val ciVersionName = System.getenv("VERSION_NAME") ?: "1.0.$ciVersionCode"
 
-val keystorePath = System.getenv("KEYSTORE_PATH")
-val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
-val keyAlias = System.getenv("KEY_ALIAS")
-val keyPassword = System.getenv("KEY_PASSWORD")
-val hasReleaseSigning = !keystorePath.isNullOrBlank() &&
-    !keystorePassword.isNullOrBlank() &&
-    !keyAlias.isNullOrBlank() &&
-    !keyPassword.isNullOrBlank()
+val envKeystorePath = System.getenv("KEYSTORE_PATH")
+val envKeystorePassword = System.getenv("KEYSTORE_PASSWORD")
+val envKeyAlias = System.getenv("KEY_ALIAS")
+val envKeyPassword = System.getenv("KEY_PASSWORD")
+val missingSigningVars = listOfNotNull(
+    "KEYSTORE_PATH".takeIf { envKeystorePath.isNullOrBlank() },
+    "KEYSTORE_PASSWORD".takeIf { envKeystorePassword.isNullOrBlank() },
+    "KEY_ALIAS".takeIf { envKeyAlias.isNullOrBlank() },
+    "KEY_PASSWORD".takeIf { envKeyPassword.isNullOrBlank() }
+)
+val hasReleaseSigning = missingSigningVars.isEmpty()
+val isCi = System.getenv("CI").equals("true", ignoreCase = true)
+val allowUnsignedLocal = System.getenv("ALLOW_UNSIGNED_RELEASE").equals("true", ignoreCase = true)
 
 // Copy the single source of truth schedule.json from repo root into generated APK assets
 val generatedScheduleDir = layout.buildDirectory.dir("generated/scheduleAssets")
@@ -43,10 +48,10 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                storeFile = file(keystorePath!!)
-                storePassword = keystorePassword
-                this.keyAlias = keyAlias
-                this.keyPassword = keyPassword
+                storeFile = file(envKeystorePath!!)
+                storePassword = envKeystorePassword
+                keyAlias = envKeyAlias
+                keyPassword = envKeyPassword
             }
         }
     }
@@ -56,6 +61,11 @@ android {
             isMinifyEnabled = false
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
+            } else if (isCi || !allowUnsignedLocal) {
+                logger.warn(
+                    "Release signing not configured (missing: ${missingSigningVars.joinToString()}). " +
+                        "Set all 4 env vars, or set ALLOW_UNSIGNED_RELEASE=true for a local unsigned build."
+                )
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -80,6 +90,18 @@ android {
 
 tasks.named("preBuild") {
     dependsOn(copyRootSchedule)
+}
+
+tasks.matching { it.name == "assembleRelease" || it.name == "packageRelease" }.configureEach {
+    doFirst {
+        if (!hasReleaseSigning && (isCi || !allowUnsignedLocal)) {
+            throw GradleException(
+                "Release signing is required but missing env vars: ${missingSigningVars.joinToString()}. " +
+                    "Configure KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD " +
+                    "(or set ALLOW_UNSIGNED_RELEASE=true for an intentional unsigned local build)."
+            )
+        }
+    }
 }
 
 tasks.withType<Test> {
