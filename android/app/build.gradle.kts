@@ -88,8 +88,24 @@ android {
     }
 }
 
+val verifyRequiredFonts by tasks.registering {
+    val requiredFonts = listOf(
+        file("src/main/res/font/doto_static.ttf"),
+        file("src/main/res/font/instrument_serif.ttf")
+    )
+    doLast {
+        val missing = requiredFonts.filter { !it.exists() || it.length() == 0L }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "Missing required font file(s): ${missing.joinToString { it.path }}. " +
+                    "Both doto_static.ttf and instrument_serif.ttf must exist in res/font/."
+            )
+        }
+    }
+}
+
 tasks.named("preBuild") {
-    dependsOn(copyRootSchedule)
+    dependsOn(copyRootSchedule, verifyRequiredFonts)
 }
 
 tasks.matching { it.name == "assembleRelease" || it.name == "packageRelease" }.configureEach {

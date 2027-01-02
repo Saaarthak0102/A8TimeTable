@@ -8,10 +8,7 @@ import java.time.format.DateTimeFormatter
 
 enum class WidgetMode {
     LIVE,
-    UP_NEXT,
-    FREE,
-    TODAY,
-    FUTURE_DAY,
+    UPCOMING,
     EMPTY
 }
 
@@ -30,8 +27,9 @@ data class WidgetState(
 
 object WidgetStateResolver {
     private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm")
-    private const val UP_NEXT_WINDOW_MINUTES = 10L
+    private const val FREE_GAP_THRESHOLD_MINUTES = 10L
     private const val MAX_FULL_SUBJECT_CHARS = 26
+    private const val END_OF_DAY_LINE = "NEXT  End of day"
 
     /**
      * Pure state resolver: given schedule data and current local time, returns the
@@ -77,31 +75,21 @@ object WidgetStateResolver {
             val info = data.subjectOrFallback(nextToday.subj.orEmpty())
             val minutesUntil = Duration.between(now, start).toMinutes()
 
-            val mode: WidgetMode
-            val header: String
-            val timeSuffix: String
-            val nextTransition: LocalDateTime
-
-            if (prevClass == null) {
-                mode = WidgetMode.TODAY
-                header = "TODAY"
-                timeSuffix = "starts ${formatTime(start)}"
-                nextTransition = start
-            } else if (minutesUntil <= UP_NEXT_WINDOW_MINUTES) {
-                mode = WidgetMode.UP_NEXT
-                header = "UP NEXT"
-                timeSuffix = "starts ${formatTime(start)}"
-                nextTransition = start
+            val isFreeGap = prevClass != null && minutesUntil > FREE_GAP_THRESHOLD_MINUTES
+            val timeSuffix = if (isFreeGap) {
+                "free till ${formatTime(start)}"
             } else {
-                mode = WidgetMode.FREE
-                header = "FREE"
-                timeSuffix = "free till ${formatTime(start)}"
-                nextTransition = start.minusMinutes(UP_NEXT_WINDOW_MINUTES)
+                "starts ${formatTime(start)}"
+            }
+            val nextTransition = if (isFreeGap) {
+                start.minusMinutes(FREE_GAP_THRESHOLD_MINUTES)
+            } else {
+                start
             }
 
             return WidgetState(
-                mode = mode,
-                header = header,
+                mode = WidgetMode.UPCOMING,
+                header = "UPCOMING · TODAY",
                 showLiveDot = false,
                 subject = pickSubjectTitle(info),
                 subjectShort = info.short,
@@ -121,20 +109,15 @@ object WidgetStateResolver {
                 val first = futureClasses[0]
                 val second = futureClasses.getOrNull(1)
                 val info = data.subjectOrFallback(first.subj.orEmpty())
-                val header = if (offset == 1) "TOMORROW" else futureDate.dayOfWeek.name
                 val start = first.startDateTime(futureDate)
                 return WidgetState(
-                    mode = WidgetMode.FUTURE_DAY,
-                    header = header,
+                    mode = WidgetMode.UPCOMING,
+                    header = "UPCOMING · ${futureDate.dayOfWeek.name}",
                     showLiveDot = false,
                     subject = pickSubjectTitle(info),
                     subjectShort = info.short,
-                    details = formatDetails(first, formatTime(start)),
-                    bottomLine = if (second != null) {
-                        formatBottomLine(data, second, futureDate)
-                    } else {
-                        "Last class that day"
-                    },
+                    details = formatDetails(first, "starts ${formatTime(start)}"),
+                    bottomLine = formatBottomLine(data, second, futureDate),
                     countdownTarget = null,
                     countdownFormat = null,
                     nextTransition = tomorrowMidnight
@@ -145,12 +128,12 @@ object WidgetStateResolver {
         // 4. Completely empty schedule fallback
         return WidgetState(
             mode = WidgetMode.EMPTY,
-            header = "SCHEDULE",
+            header = "UPCOMING",
             showLiveDot = false,
             subject = "No classes scheduled",
             subjectShort = "No classes",
             details = "Check schedule.json",
-            bottomLine = "",
+            bottomLine = END_OF_DAY_LINE,
             countdownTarget = null,
             countdownFormat = null,
             nextTransition = tomorrowMidnight
@@ -172,7 +155,7 @@ object WidgetStateResolver {
         next: ScheduleEntry?,
         date: LocalDate
     ): String {
-        if (next == null) return "Last class today"
+        if (next == null) return END_OF_DAY_LINE
         val info = data.subjectOrFallback(next.subj.orEmpty())
         val (room, _) = next.roomAndFaculty()
         val roomPart = if (room.isNotBlank()) " · $room" else ""

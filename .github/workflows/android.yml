@@ -89,11 +89,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
-      - name: Verify release APK signature
+      - name: Verify release APK signature and bundled fonts
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
           "$APKSIGNER" verify --print-certs "$APK"
+          unzip -l "$APK" | grep -E "res/.*(doto_static|instrument_serif|font)" || true
 
       - name: Remove temporary keystore
         if: always()

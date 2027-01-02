@@ -8,7 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
-import java.time.DayOfWeek
 import java.time.LocalDateTime
 
 class WidgetStateResolverTest {
@@ -42,35 +41,35 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun mon0900_beforeFirstClass() {
+    fun mon0900_upcomingTodayHssNextVlsi() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 9, 0))
-        assertEquals(WidgetMode.TODAY, state.mode)
-        assertEquals("TODAY", state.header)
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
         assertFalse(state.showLiveDot)
-        assertEquals("Soft Skills", state.subject)
+        assertEquals("Soft Skills", state.subjectShort)
         assertTrue(state.details.contains("starts 10:00"))
         assertEquals("NEXT  1:00  VLSI · FF2", state.bottomLine)
         assertNotNull(state.countdownTarget)
     }
 
     @Test
-    fun mon1149_liveLastMinute() {
+    fun mon1149_liveHssNextVlsi() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 11, 49))
         assertEquals(WidgetMode.LIVE, state.mode)
         assertEquals("LIVE", state.header)
         assertTrue(state.showLiveDot)
-        assertEquals("Soft Skills", state.subject)
+        assertEquals("Soft Skills", state.subjectShort)
         assertTrue(state.details.contains("till 11:50"))
         assertEquals("NEXT  1:00  VLSI · FF2", state.bottomLine)
     }
 
     @Test
-    fun mon1150_freeAfterHssBeforePitstop() {
+    fun mon1150_upcomingTodayVlsiFreeTill1NextAwt() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 11, 50))
-        assertEquals(WidgetMode.FREE, state.mode)
-        assertEquals("FREE", state.header)
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
         assertFalse(state.showLiveDot)
-        assertEquals("Digital CMOS VLSI Design", state.subject)
+        assertEquals("VLSI", state.subjectShort)
         assertTrue(state.details.contains("free till 1:00"))
         assertEquals("NEXT  2:00  AWT · FF2", state.bottomLine)
         assertEquals(LocalDateTime.of(2027, 1, 4, 12, 50), state.nextTransition)
@@ -79,87 +78,108 @@ class WidgetStateResolverTest {
     @Test
     fun mon1230_insidePitstopShowsFreeNotBreak() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 12, 30))
-        assertEquals(WidgetMode.FREE, state.mode)
-        assertEquals("FREE", state.header)
-        assertEquals("Digital CMOS VLSI Design", state.subject)
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
+        assertEquals("VLSI", state.subjectShort)
+        assertTrue(state.details.contains("free till 1:00"))
         assertFalse(state.subject.contains("Pitstop", ignoreCase = true))
         assertEquals("NEXT  2:00  AWT · FF2", state.bottomLine)
     }
 
     @Test
-    fun mon1259_upNextOneMinuteBefore() {
+    fun mon1259_upcomingTodayVlsiStarts1() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 12, 59))
-        assertEquals(WidgetMode.UP_NEXT, state.mode)
-        assertEquals("UP NEXT", state.header)
-        assertEquals("Digital CMOS VLSI Design", state.subject)
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
+        assertEquals("VLSI", state.subjectShort)
         assertTrue(state.details.contains("starts 1:00"))
         assertEquals("NEXT  2:00  AWT · FF2", state.bottomLine)
     }
 
     @Test
-    fun mon1300_liveVlsi() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 13, 0))
+    fun mon1500_liveIotLabEndOfDay() {
+        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 15, 0))
         assertEquals(WidgetMode.LIVE, state.mode)
-        assertEquals("Digital CMOS VLSI Design", state.subject)
-        assertTrue(state.details.contains("till 1:50"))
-        assertEquals("NEXT  2:00  AWT · FF2", state.bottomLine)
+        assertEquals("LIVE", state.header)
+        assertTrue(state.showLiveDot)
+        assertEquals("IoT Lab", state.subjectShort)
+        assertTrue(state.details.contains("till 4:50"))
+        assertEquals("NEXT  End of day", state.bottomLine)
     }
 
     @Test
-    fun mon1350_upNextTenMinuteGap() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 13, 50))
-        assertEquals(WidgetMode.UP_NEXT, state.mode)
-        assertEquals("UP NEXT", state.header)
-        assertEquals("AWT", state.subjectShort)
-        assertTrue(state.details.contains("starts 2:00"))
-        assertEquals("NEXT  3:00  IoT Lab · IOT Lab", state.bottomLine)
-    }
-
-    @Test
-    fun mon1650_afterLastClassShowsTomorrow() {
+    fun mon1650_upcomingTuesdaySceNextDlm() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 16, 50))
-        assertEquals(WidgetMode.FUTURE_DAY, state.mode)
-        assertEquals("TOMORROW", state.header)
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TUESDAY", state.header)
         assertNull(state.countdownTarget)
         assertEquals("SCE", state.subjectShort)
+        assertTrue(state.details.contains("starts 8:00"))
         assertEquals("NEXT  9:00  DLM · CR401", state.bottomLine)
     }
 
     @Test
-    fun tue1130_freeLastClassToday() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 5, 11, 30))
-        assertEquals(WidgetMode.FREE, state.mode)
-        assertEquals("FREE", state.header)
-        assertEquals("GenAI", state.subjectShort)
-        assertEquals("Last class today", state.bottomLine)
+    fun wed1450_upcomingTodayVlsiEndOfDay() {
+        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 6, 14, 50))
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
+        assertEquals("VLSI", state.subjectShort)
+        assertTrue(state.details.contains("starts 3:00"))
+        assertEquals("NEXT  End of day", state.bottomLine)
     }
 
     @Test
-    fun fri1030_freeBeforeIot() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 8, 10, 30))
-        assertEquals(WidgetMode.FREE, state.mode)
-        assertEquals("FREE", state.header)
-        assertEquals("IoT", state.subjectShort)
-        assertEquals("NEXT  1:00  VLSI Lab · VDA", state.bottomLine)
+    fun wed1500_liveVlsiEndOfDay() {
+        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 6, 15, 0))
+        assertEquals(WidgetMode.LIVE, state.mode)
+        assertEquals("LIVE", state.header)
+        assertTrue(state.showLiveDot)
+        assertEquals("VLSI", state.subjectShort)
+        assertTrue(state.details.contains("till 3:50"))
+        assertEquals("NEXT  End of day", state.bottomLine)
     }
 
     @Test
-    fun sat1150_afterLastClassShowsMonday() {
+    fun wed1550_upcomingThursdayPvNextDlm() {
+        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 6, 15, 50))
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · THURSDAY", state.header)
+        assertNull(state.countdownTarget)
+        assertEquals("Photovoltaic", state.subjectShort)
+        assertTrue(state.details.contains("starts 8:00"))
+        assertEquals("NEXT  9:00  DLM · CR526", state.bottomLine)
+    }
+
+    @Test
+    fun thu0000_upcomingTodayPv() {
+        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 7, 0, 0))
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
+        assertNotNull(state.countdownTarget)
+        assertEquals("Photovoltaic", state.subjectShort)
+        assertTrue(state.details.contains("starts 8:00"))
+        assertEquals("NEXT  9:00  DLM · CR526", state.bottomLine)
+    }
+
+    @Test
+    fun sat1150_upcomingMondayHssNextVlsi() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 9, 11, 50))
-        assertEquals(WidgetMode.FUTURE_DAY, state.mode)
-        assertEquals(DayOfWeek.MONDAY.name, state.header)
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · MONDAY", state.header)
         assertNull(state.countdownTarget)
         assertEquals("Soft Skills", state.subjectShort)
+        assertTrue(state.details.contains("starts 10:00"))
         assertEquals("NEXT  1:00  VLSI · FF2", state.bottomLine)
     }
 
     @Test
-    fun sunAnyTime_showsMonday() {
+    fun sunAnyTime_upcomingMondayHssNextVlsi() {
         val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 10, 14, 0))
-        assertEquals(WidgetMode.FUTURE_DAY, state.mode)
-        assertEquals("TOMORROW", state.header)
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · MONDAY", state.header)
         assertNull(state.countdownTarget)
         assertEquals("Soft Skills", state.subjectShort)
+        assertTrue(state.details.contains("starts 10:00"))
         assertEquals("NEXT  1:00  VLSI · FF2", state.bottomLine)
     }
 }
