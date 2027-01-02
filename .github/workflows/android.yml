@@ -1,4 +1,4 @@
-name: Build Android Widget
+name: Build Android App & Widget
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Python for static Doto font generation
+      - name: Set up Python for static OFL font generation
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -32,18 +32,34 @@ jobs:
           FONT_DIR="android/app/src/main/res/font"
           LICENSE_DIR="android/app/src/main/assets/licenses"
           mkdir -p "$FONT_DIR" "$LICENSE_DIR"
-          if [ ! -f "$FONT_DIR/doto_static.ttf" ] || [ ! -f "$FONT_DIR/instrument_serif.ttf" ]; then
-            python -m pip install --quiet fonttools
+          python -m pip install --quiet fonttools
+
+          if [ ! -f "$FONT_DIR/doto_static.ttf" ]; then
             curl -fsSL -o /tmp/Doto-VF.ttf \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"
             curl -fsSL -o "$LICENSE_DIR/OFL_Doto.txt" \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/OFL.txt"
-            python -c "from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; f=TTFont('/tmp/Doto-VF.ttf'); s=instantiateVariableFont(f, {'wght': 700, 'ROND': 100}); s.save('$FONT_DIR/doto_static.ttf')"
+            python -c "from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; f=TTFont('/tmp/Doto-VF.ttf'); instantiateVariableFont(f, {'wght': 700, 'ROND': 100}).save('$FONT_DIR/doto_static.ttf')"
+          fi
+
+          if [ ! -f "$FONT_DIR/instrument_serif.ttf" ]; then
             curl -fsSL -o "$FONT_DIR/instrument_serif.ttf" \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/InstrumentSerif-Regular.ttf"
             curl -fsSL -o "$LICENSE_DIR/OFL_InstrumentSerif.txt" \
               "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/OFL.txt"
           fi
+
+          if [ ! -f "$FONT_DIR/space_grotesk_regular.ttf" ] || [ ! -f "$FONT_DIR/space_grotesk_medium.ttf" ] || [ ! -f "$FONT_DIR/space_grotesk_bold.ttf" ]; then
+            curl -fsSL -o /tmp/SpaceGrotesk-VF.ttf \
+              "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+            curl -fsSL -o "$LICENSE_DIR/OFL_SpaceGrotesk.txt" \
+              "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt"
+            python -c "from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; \
+              f=TTFont('/tmp/SpaceGrotesk-VF.ttf'); instantiateVariableFont(f, {'wght': 400}).save('$FONT_DIR/space_grotesk_regular.ttf'); \
+              f=TTFont('/tmp/SpaceGrotesk-VF.ttf'); instantiateVariableFont(f, {'wght': 500}).save('$FONT_DIR/space_grotesk_medium.ttf'); \
+              f=TTFont('/tmp/SpaceGrotesk-VF.ttf'); instantiateVariableFont(f, {'wght': 700}).save('$FONT_DIR/space_grotesk_bold.ttf')"
+          fi
+
           ls -la "$FONT_DIR" "$LICENSE_DIR"
 
       - name: Set up Gradle
@@ -51,7 +67,7 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: Run unit tests (state logic + schedule.json validation)
+      - name: Run unit tests (state logic + both profiles validation)
         working-directory: android
         run: gradle testDebugUnitTest --no-daemon
 
@@ -83,7 +99,7 @@ jobs:
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: "1.0.${{ github.run_number }}"
+          VERSION_NAME: "2.0.${{ github.run_number }}"
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -94,7 +110,7 @@ jobs:
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
           "$APKSIGNER" verify --print-certs "$APK"
-          unzip -l "$APK" | grep -E "res/.*(doto_static|instrument_serif|font)" || true
+          unzip -l "$APK" | grep -E "(doto_static|instrument_serif|space_grotesk|licenses/)" || true
 
       - name: Remove temporary keystore
         if: always()

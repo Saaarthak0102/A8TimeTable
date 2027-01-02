@@ -49,6 +49,21 @@
       "short": "GenAI",
       "full": "Generative AI & LLM Engg (VAC)",
       "code": "27B18CS312"
+    },
+    "NWS": {
+      "short": "Network Sec",
+      "full": "Network Security (DE-5)",
+      "code": "20B12EC415"
+    },
+    "CYBER": {
+      "short": "Cyber Sec",
+      "full": "Cyber Security (OE-1)",
+      "code": "23B12CS341"
+    },
+    "AGENTIC": {
+      "short": "Agentic AI",
+      "full": "Agentic AI (VAC)",
+      "code": "27B18CA311"
     }
   },
   "SCHEDULE": {
@@ -92,5 +107,26 @@
       { "start": 9, "end": 10, "type": "L", "kind": "class", "subj": "SCE", "venue": "FF7 | VKH" },
       { "start": 11, "end": 12, "type": "L", "kind": "class", "subj": "GENAI", "venue": "G8 | KRR" }
     ]
+  },
+  "PROFILES": {
+    "sarthak": {
+      "label": "Sarthak",
+      "remove": [],
+      "add": []
+    },
+    "pratyaksh": {
+      "label": "Pratyaksh",
+      "remove": ["SCE", "PV", "GENAI"],
+      "add": [
+        { "day": "Tue", "start": 8, "end": 9, "type": "L", "kind": "class", "subj": "NWS", "venue": "FF9 | HIM" },
+        { "day": "Tue", "start": 14, "end": 15, "type": "L", "kind": "class", "subj": "AGENTIC", "venue": "FF2 | DVR" },
+        { "day": "Wed", "start": 8, "end": 9, "type": "L", "kind": "class", "subj": "CYBER", "venue": "CS3 | MSI" },
+        { "day": "Wed", "start": 9, "end": 10, "type": "L", "kind": "class", "subj": "NWS", "venue": "CS1 | HIM" },
+        { "day": "Thu", "start": 8, "end": 9, "type": "L", "kind": "class", "subj": "CYBER", "venue": "G9 | MSI" },
+        { "day": "Sat", "start": 9, "end": 10, "type": "L", "kind": "class", "subj": "NWS", "venue": "FF4 | HIM" },
+        { "day": "Sat", "start": 10, "end": 12, "type": "P", "kind": "class", "subj": "AGENTIC", "venue": "CL17, 18 | IMR,DVR" },
+        { "day": "Sat", "start": 12, "end": 13, "type": "L", "kind": "class", "subj": "CYBER", "venue": "G2 | MSI" }
+      ]
+    }
   }
 }

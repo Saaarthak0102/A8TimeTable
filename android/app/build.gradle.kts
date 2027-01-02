@@ -1,10 +1,11 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 val ciVersionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
-val ciVersionName = System.getenv("VERSION_NAME") ?: "1.0.$ciVersionCode"
+val ciVersionName = System.getenv("VERSION_NAME") ?: "2.0.$ciVersionCode"
 
 val envKeystorePath = System.getenv("KEYSTORE_PATH")
 val envKeystorePassword = System.getenv("KEYSTORE_PASSWORD")
@@ -43,6 +44,10 @@ android {
         getByName("main") {
             assets.srcDir(generatedScheduleDir)
         }
+    }
+
+    buildFeatures {
+        compose = true
     }
 
     signingConfigs {
@@ -91,14 +96,17 @@ android {
 val verifyRequiredFonts by tasks.registering {
     val requiredFonts = listOf(
         file("src/main/res/font/doto_static.ttf"),
-        file("src/main/res/font/instrument_serif.ttf")
+        file("src/main/res/font/instrument_serif.ttf"),
+        file("src/main/res/font/space_grotesk_regular.ttf"),
+        file("src/main/res/font/space_grotesk_medium.ttf"),
+        file("src/main/res/font/space_grotesk_bold.ttf")
     )
     doLast {
         val missing = requiredFonts.filter { !it.exists() || it.length() == 0L }
         if (missing.isNotEmpty()) {
             throw GradleException(
                 "Missing required font file(s): ${missing.joinToString { it.path }}. " +
-                    "Both doto_static.ttf and instrument_serif.ttf must exist in res/font/."
+                    "All OFL fonts (Doto, Instrument Serif, Space Grotesk) must exist in res/font/."
             )
         }
     }
@@ -121,11 +129,18 @@ tasks.matching { it.name == "assembleRelease" || it.name == "packageRelease" }.c
 }
 
 tasks.withType<Test> {
-    // Allow unit tests to read root schedule.json directly
     systemProperty("scheduleJsonPath", rootProject.file("../schedule.json").absolutePath)
 }
 
 dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
+    implementation(composeBom)
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

@@ -1479,8 +1479,32 @@
       if (!data || typeof data.SUBJECTS !== 'object' || typeof data.SCHEDULE !== 'object') {
         throw new Error('Invalid schedule.json format');
       }
-      SUBJECTS = data.SUBJECTS;
-      SCHEDULE = data.SCHEDULE;
+      // Web app always shows Sarthak's timetable and only subjects that profile uses
+      const profile = (data.PROFILES && data.PROFILES.sarthak) || { remove: [], add: [] };
+      const removed = new Set(profile.remove || []);
+      const resolved = {};
+      Object.entries(data.SCHEDULE).forEach(([day, items]) => {
+        resolved[day] = (items || []).filter(it => it.kind !== 'class' || !removed.has(it.subj));
+      });
+      (profile.add || []).forEach(entry => {
+        if (!entry || !entry.day) return;
+        const { day, ...rest } = entry;
+        if (!resolved[day]) resolved[day] = [];
+        resolved[day].push(rest);
+      });
+      const usedKeys = new Set();
+      Object.keys(resolved).forEach(day => {
+        resolved[day].sort((a, b) => a.start - b.start);
+        resolved[day].forEach(it => {
+          if (it.kind === 'class' && it.subj) usedKeys.add(it.subj);
+        });
+      });
+      const filteredSubjects = {};
+      Object.entries(data.SUBJECTS).forEach(([k, v]) => {
+        if (usedKeys.has(k)) filteredSubjects[k] = v;
+      });
+      SUBJECTS = filteredSubjects;
+      SCHEDULE = resolved;
       dataLoaded = true;
     }
 

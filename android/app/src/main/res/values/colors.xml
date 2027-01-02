@@ -5,7 +5,7 @@
     <color name="widget_text_muted">#A0A0A8</color>
     <color name="widget_divider">#2E323A</color>
     <color name="widget_accent_red">#E10600</color>
-    <color name="app_bg">#111216</color>
+    <color name="app_bg">#000000</color>
     <color name="app_surface">#1B1C20</color>
     <color name="app_btn_border">#2E323A</color>
 </resources>

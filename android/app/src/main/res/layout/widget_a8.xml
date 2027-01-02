@@ -12,7 +12,7 @@
     android:paddingEnd="18dp"
     android:paddingBottom="14dp">
 
-    <!-- Header row: red dot + uppercase dot-matrix status + Chronometer countdown -->
+    <!-- Header row: red dot + bitmap Doto header + live Chronometer countdown -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -28,19 +28,13 @@
             android:src="@drawable/widget_dot_red"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/widget_header"
+        <ImageView
+            android:id="@+id/widget_header_img"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="18dp"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="@font/doto_static"
-            android:includeFontPadding="false"
-            android:letterSpacing="0.12"
-            android:maxLines="1"
-            android:textAllCaps="true"
-            android:textColor="@color/widget_text_muted"
-            android:textSize="12sp" />
+            android:contentDescription="@null"
+            android:scaleType="fitStart" />
 
         <Chronometer
             android:id="@+id/widget_countdown"
@@ -56,26 +50,23 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Subject (Instrument Serif, white) -->
-    <TextView
-        android:id="@+id/widget_subject"
+    <!-- Subject rendered as bitmap with Instrument Serif typeface -->
+    <ImageView
+        android:id="@+id/widget_subject_img"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:fontFamily="@font/instrument_serif"
-        android:includeFontPadding="false"
-        android:maxLines="1"
-        android:textColor="@color/widget_text_primary"
-        android:textSize="26sp" />
+        android:layout_height="34dp"
+        android:layout_marginTop="5dp"
+        android:contentDescription="@null"
+        android:scaleType="fitStart" />
 
     <!-- Details (venue · faculty · type · time) -->
     <TextView
         android:id="@+id/widget_details"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:ellipsize="end"
+        android:fontFamily="sans-serif"
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/widget_text_muted"
@@ -83,20 +74,22 @@
 
     <!-- Divider (ImageView because plain View is not supported in RemoteViews) -->
     <ImageView
+        android:id="@+id/widget_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="11dp"
         android:layout_marginBottom="9dp"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/widget_divider" />
 
-    <!-- Bottom line: next class or "Last class today" -->
+    <!-- Bottom line: next class or "NEXT  End of day" -->
     <TextView
         android:id="@+id/widget_bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
+        android:fontFamily="sans-serif"
         android:includeFontPadding="false"
         android:letterSpacing="0.02"
         android:maxLines="1"

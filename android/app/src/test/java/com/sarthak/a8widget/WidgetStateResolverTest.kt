@@ -11,7 +11,9 @@ import java.io.File
 import java.time.LocalDateTime
 
 class WidgetStateResolverTest {
-    private lateinit var data: ScheduleData
+    private lateinit var rootData: ScheduleData
+    private lateinit var sarthakData: ScheduleData
+    private lateinit var pratyakshData: ScheduleData
 
     @Before
     fun setUp() {
@@ -19,30 +21,45 @@ class WidgetStateResolverTest {
             ?: listOf("../schedule.json", "../../schedule.json", "schedule.json")
                 .firstOrNull { File(it).exists() }
             ?: error("Could not locate root schedule.json for unit tests")
-        data = ScheduleParser.parse(File(path).readText(Charsets.UTF_8))
+        rootData = ScheduleParser.parse(File(path).readText(Charsets.UTF_8))
+        sarthakData = rootData.resolveProfile(ProfilePrefs.PROFILE_SARTHAK)
+        pratyakshData = rootData.resolveProfile(ProfilePrefs.PROFILE_PRATYAKSH)
     }
 
     @Test
-    fun scheduleJsonValidatesAllSubjectsExist() {
-        assertTrue("SUBJECTS should not be empty", data.subjects.isNotEmpty())
-        assertTrue("SCHEDULE should not be empty", data.schedule.isNotEmpty())
-        data.schedule.forEach { (day, entries) ->
-            entries.forEach { entry ->
-                if (entry.isClass) {
+    fun bothProfilesHaveValidSubjectsAndNoOverlaps() {
+        assertTrue("Expected sarthak profile", rootData.profiles.containsKey("sarthak"))
+        assertTrue("Expected pratyaksh profile", rootData.profiles.containsKey("pratyaksh"))
+
+        listOf("sarthak" to sarthakData, "pratyaksh" to pratyakshData).forEach { (id, profile) ->
+            assertTrue("$id SUBJECTS should not be empty", profile.subjects.isNotEmpty())
+            profile.schedule.forEach { (day, entries) ->
+                val classes = entries.filter { it.isClass }.sortedBy { it.start }
+                classes.forEach { entry ->
                     val key = entry.subj
-                    assertNotNull("Missing subj on $day", key)
+                    assertNotNull("Missing subj on $day for $id", key)
                     assertTrue(
-                        "Subject '$key' on $day missing from SUBJECTS",
-                        data.subjects.containsKey(key)
+                        "Subject '$key' on $day missing from $id SUBJECTS",
+                        profile.subjects.containsKey(key)
+                    )
+                }
+                for (i in 1 until classes.size) {
+                    val prev = classes[i - 1]
+                    val curr = classes[i]
+                    assertTrue(
+                        "Overlap for $id on $day: ${prev.subj} (${prev.start}-${prev.end}) vs ${curr.subj} (${curr.start}-${curr.end})",
+                        prev.end <= curr.start
                     )
                 }
             }
         }
     }
 
+    /* ================= SARTHAK ================= */
+
     @Test
-    fun mon0900_upcomingTodayHssNextVlsi() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 9, 0))
+    fun sarthak_mon0900_upcomingTodayHssNextVlsi() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 4, 9, 0))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · TODAY", state.header)
         assertFalse(state.showLiveDot)
@@ -53,8 +70,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun mon1149_liveHssNextVlsi() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 11, 49))
+    fun sarthak_mon1149_liveHssNextVlsi() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 4, 11, 49))
         assertEquals(WidgetMode.LIVE, state.mode)
         assertEquals("LIVE", state.header)
         assertTrue(state.showLiveDot)
@@ -64,8 +81,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun mon1150_upcomingTodayVlsiFreeTill1NextAwt() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 11, 50))
+    fun sarthak_mon1150_upcomingTodayVlsiFreeTill1NextAwt() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 4, 11, 50))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · TODAY", state.header)
         assertFalse(state.showLiveDot)
@@ -76,8 +93,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun mon1230_insidePitstopShowsFreeNotBreak() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 12, 30))
+    fun sarthak_mon1230_insidePitstopShowsFreeNotBreak() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 4, 12, 30))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · TODAY", state.header)
         assertEquals("VLSI", state.subjectShort)
@@ -87,8 +104,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun mon1259_upcomingTodayVlsiStarts1() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 12, 59))
+    fun sarthak_mon1259_upcomingTodayVlsiStarts1() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 4, 12, 59))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · TODAY", state.header)
         assertEquals("VLSI", state.subjectShort)
@@ -97,8 +114,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun mon1500_liveIotLabEndOfDay() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 15, 0))
+    fun sarthak_mon1500_liveIotLabEndOfDay() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 4, 15, 0))
         assertEquals(WidgetMode.LIVE, state.mode)
         assertEquals("LIVE", state.header)
         assertTrue(state.showLiveDot)
@@ -108,8 +125,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun mon1650_upcomingTuesdaySceNextDlm() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 4, 16, 50))
+    fun sarthak_mon1650_upcomingTuesdaySceNextDlm() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 4, 16, 50))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · TUESDAY", state.header)
         assertNull(state.countdownTarget)
@@ -119,8 +136,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun wed1450_upcomingTodayVlsiEndOfDay() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 6, 14, 50))
+    fun sarthak_wed1450_upcomingTodayVlsiEndOfDay() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 6, 14, 50))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · TODAY", state.header)
         assertEquals("VLSI", state.subjectShort)
@@ -129,8 +146,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun wed1500_liveVlsiEndOfDay() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 6, 15, 0))
+    fun sarthak_wed1500_liveVlsiEndOfDay() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 6, 15, 0))
         assertEquals(WidgetMode.LIVE, state.mode)
         assertEquals("LIVE", state.header)
         assertTrue(state.showLiveDot)
@@ -140,8 +157,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun wed1550_upcomingThursdayPvNextDlm() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 6, 15, 50))
+    fun sarthak_wed1550_upcomingThursdayPvNextDlm() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 6, 15, 50))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · THURSDAY", state.header)
         assertNull(state.countdownTarget)
@@ -151,8 +168,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun thu0000_upcomingTodayPv() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 7, 0, 0))
+    fun sarthak_thu0000_upcomingTodayPv() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 7, 0, 0))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · TODAY", state.header)
         assertNotNull(state.countdownTarget)
@@ -162,8 +179,8 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun sat1150_upcomingMondayHssNextVlsi() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 9, 11, 50))
+    fun sarthak_sat1150_upcomingMondayHssNextVlsi() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 9, 11, 50))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · MONDAY", state.header)
         assertNull(state.countdownTarget)
@@ -173,13 +190,76 @@ class WidgetStateResolverTest {
     }
 
     @Test
-    fun sunAnyTime_upcomingMondayHssNextVlsi() {
-        val state = WidgetStateResolver.resolve(data, LocalDateTime.of(2027, 1, 10, 14, 0))
+    fun sarthak_sunAnyTime_upcomingMondayHssNextVlsi() {
+        val state = WidgetStateResolver.resolve(sarthakData, LocalDateTime.of(2027, 1, 10, 14, 0))
         assertEquals(WidgetMode.UPCOMING, state.mode)
         assertEquals("UPCOMING · MONDAY", state.header)
         assertNull(state.countdownTarget)
         assertEquals("Soft Skills", state.subjectShort)
         assertTrue(state.details.contains("starts 10:00"))
         assertEquals("NEXT  1:00  VLSI · FF2", state.bottomLine)
+    }
+
+    /* ================= PRATYAKSH ================= */
+
+    @Test
+    fun pratyaksh_tue0700_upcomingTodayNws() {
+        val state = WidgetStateResolver.resolve(pratyakshData, LocalDateTime.of(2027, 1, 5, 7, 0))
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
+        assertEquals("Network Sec", state.subjectShort)
+        assertTrue(state.details.contains("starts 8:00"))
+        assertEquals("NEXT  9:00  DLM · CR401", state.bottomLine)
+    }
+
+    @Test
+    fun pratyaksh_tue1400_liveAgenticAiEndOfDay() {
+        val state = WidgetStateResolver.resolve(pratyakshData, LocalDateTime.of(2027, 1, 5, 14, 0))
+        assertEquals(WidgetMode.LIVE, state.mode)
+        assertEquals("LIVE", state.header)
+        assertTrue(state.showLiveDot)
+        assertEquals("Agentic AI", state.subjectShort)
+        assertTrue(state.details.contains("till 2:50"))
+        assertEquals("NEXT  End of day", state.bottomLine)
+    }
+
+    @Test
+    fun pratyaksh_wed0700_upcomingTodayCyberSecNextNws() {
+        val state = WidgetStateResolver.resolve(pratyakshData, LocalDateTime.of(2027, 1, 6, 7, 0))
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · TODAY", state.header)
+        assertEquals("Cyber Sec", state.subjectShort)
+        assertTrue(state.details.contains("starts 8:00"))
+        assertEquals("NEXT  9:00  Network Sec · CS1", state.bottomLine)
+    }
+
+    @Test
+    fun pratyaksh_sat1100_liveAgenticAiNextCyberSec() {
+        val state = WidgetStateResolver.resolve(pratyakshData, LocalDateTime.of(2027, 1, 9, 11, 0))
+        assertEquals(WidgetMode.LIVE, state.mode)
+        assertEquals("LIVE", state.header)
+        assertEquals("Agentic AI", state.subjectShort)
+        assertTrue(state.details.contains("till 11:50"))
+        assertEquals("NEXT  12:00  Cyber Sec · G2", state.bottomLine)
+    }
+
+    @Test
+    fun pratyaksh_sat1200_liveCyberSecEndOfDay() {
+        val state = WidgetStateResolver.resolve(pratyakshData, LocalDateTime.of(2027, 1, 9, 12, 0))
+        assertEquals(WidgetMode.LIVE, state.mode)
+        assertEquals("LIVE", state.header)
+        assertEquals("Cyber Sec", state.subjectShort)
+        assertTrue(state.details.contains("till 12:50"))
+        assertEquals("NEXT  End of day", state.bottomLine)
+    }
+
+    @Test
+    fun pratyaksh_sat1250_upcomingMondayHss() {
+        val state = WidgetStateResolver.resolve(pratyakshData, LocalDateTime.of(2027, 1, 9, 12, 50))
+        assertEquals(WidgetMode.UPCOMING, state.mode)
+        assertEquals("UPCOMING · MONDAY", state.header)
+        assertNull(state.countdownTarget)
+        assertEquals("Soft Skills", state.subjectShort)
+        assertTrue(state.details.contains("starts 10:00"))
     }
 }

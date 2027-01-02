@@ -1,0 +1,15 @@
+# Android & Gradle generated files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.iml
+.idea/
+
+# Keystores & signing files (never commit!)
+*.jks
+*.keystore
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
