@@ -14,13 +14,11 @@
 
 ## Screenshots
 
-Screenshots will be added to [`docs/screenshots/`](docs/screenshots/) once captured from a device:
-
-- `onboarding.png` — first-launch profile picker and widget setup
-- `today.png` — live class status, dotted day strip, and today's schedule
-- `week.png` — swipeable day view and full weekly grid
-- `widget-live.png` — 4×2 home-screen widget during an active class
-- `widget-upcoming.png` — 4×2 home-screen widget before the next class
+<p align="center">
+  <img src="docs/screenshots/widget-upcoming.jpeg" width="260" alt="DotSlot home-screen widget" />
+  <img src="docs/screenshots/today.jpeg" width="260" alt="DotSlot Today tab" />
+  <img src="docs/screenshots/week.jpeg" width="260" alt="DotSlot Week tab" />
+</p>
 
 ---
 
