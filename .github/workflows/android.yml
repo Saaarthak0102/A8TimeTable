@@ -2,11 +2,15 @@ name: Build Android App & Widget
 
 on:
   push:
-    paths:
-      - "android/**"
-      - "schedule.json"
-      - ".github/workflows/android.yml"
+    branches:
+      - main
+      - rebrand
+    tags:
+      - "v*"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,53 +26,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Python for static OFL font generation
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Ensure OFL fonts exist in res/font and licenses in assets/licenses
-        run: |
-          FONT_DIR="android/app/src/main/res/font"
-          LICENSE_DIR="android/app/src/main/assets/licenses"
-          mkdir -p "$FONT_DIR" "$LICENSE_DIR"
-          python -m pip install --quiet fonttools
-
-          if [ ! -f "$FONT_DIR/doto_static.ttf" ]; then
-            curl -fsSL -o /tmp/Doto-VF.ttf \
-              "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/Doto%5BROND%2Cwght%5D.ttf"
-            curl -fsSL -o "$LICENSE_DIR/OFL_Doto.txt" \
-              "https://raw.githubusercontent.com/google/fonts/main/ofl/doto/OFL.txt"
-            python -c "from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; f=TTFont('/tmp/Doto-VF.ttf'); instantiateVariableFont(f, {'wght': 700, 'ROND': 100}).save('$FONT_DIR/doto_static.ttf')"
-          fi
-
-          if [ ! -f "$FONT_DIR/instrument_serif.ttf" ]; then
-            curl -fsSL -o "$FONT_DIR/instrument_serif.ttf" \
-              "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/InstrumentSerif-Regular.ttf"
-            curl -fsSL -o "$LICENSE_DIR/OFL_InstrumentSerif.txt" \
-              "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/OFL.txt"
-          fi
-
-          if [ ! -f "$FONT_DIR/space_grotesk_regular.ttf" ] || [ ! -f "$FONT_DIR/space_grotesk_medium.ttf" ] || [ ! -f "$FONT_DIR/space_grotesk_bold.ttf" ]; then
-            curl -fsSL -o /tmp/SpaceGrotesk-VF.ttf \
-              "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
-            curl -fsSL -o "$LICENSE_DIR/OFL_SpaceGrotesk.txt" \
-              "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt"
-            python -c "from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; \
-              f=TTFont('/tmp/SpaceGrotesk-VF.ttf'); instantiateVariableFont(f, {'wght': 400}).save('$FONT_DIR/space_grotesk_regular.ttf'); \
-              f=TTFont('/tmp/SpaceGrotesk-VF.ttf'); instantiateVariableFont(f, {'wght': 500}).save('$FONT_DIR/space_grotesk_medium.ttf'); \
-              f=TTFont('/tmp/SpaceGrotesk-VF.ttf'); instantiateVariableFont(f, {'wght': 700}).save('$FONT_DIR/space_grotesk_bold.ttf')"
-          fi
-
-          ls -la "$FONT_DIR" "$LICENSE_DIR"
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
 
       - name: Run unit tests (state logic + both profiles validation)
-        working-directory: android
         run: gradle testDebugUnitTest --no-daemon
 
       - name: Verify signing secrets are configured
@@ -96,7 +59,6 @@ jobs:
           echo "KEYSTORE_PATH=$RUNNER_TEMP/a8widget.jks" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
-        working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
           VERSION_NAME: "2.0.${{ github.run_number }}"
@@ -105,12 +67,24 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
+      - name: Copy release APK with DotSlot filename
+        run: |
+          SRC=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          VERSION_TAG="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            OUT="dotslot-${VERSION_TAG}.apk"
+          else
+            OUT="dotslot-2.0.${{ github.run_number }}.apk"
+          fi
+          mkdir -p dist
+          cp "$SRC" "dist/$OUT"
+          echo "APK_PATH=dist/$OUT" >> "$GITHUB_ENV"
+
       - name: Verify release APK signature and bundled fonts
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
-          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -n 1)
-          "$APKSIGNER" verify --print-certs "$APK"
-          unzip -l "$APK" | grep -E "(doto_static|instrument_serif|space_grotesk|licenses/)" || true
+          "$APKSIGNER" verify --print-certs "$APK_PATH"
+          unzip -l "$APK_PATH" | grep -E "(doto_static|instrument_serif|space_grotesk|licenses/)" || true
 
       - name: Remove temporary keystore
         if: always()
@@ -119,6 +93,13 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: a8-grid-widget-apk
-          path: android/app/build/outputs/apk/release/*.apk
+          name: dotslot-apk
+          path: ${{ env.APK_PATH }}
           if-no-files-found: error
+
+      - name: Attach APK to GitHub Release (on v* tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.APK_PATH }}
+          generate_release_notes: true

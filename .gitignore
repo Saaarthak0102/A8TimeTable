@@ -1,8 +1,8 @@
 # Android & Gradle generated files
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
+.gradle/
+build/
+app/build/
+local.properties
 *.iml
 .idea/
 
@@ -10,6 +10,7 @@ android/local.properties
 *.jks
 *.keystore
 
-# OS / editor noise
+# Editor / OS noise
+.vscode/
 .DS_Store
 Thumbs.db
